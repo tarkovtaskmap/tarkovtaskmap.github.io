@@ -1,6 +1,7 @@
 // タスクごとの紹介ページと一覧を作る（検索や AI から各タスクで見つけてもらうため）。
 //   英語: tasks/<slug>/index.html と tasks/index.html
 //   日本語: ja/tasks/<slug>/index.html と ja/tasks/index.html（目標はツールと同じ日本語訳。名前は英語のゲーム表記）
+//   マップ別: tasks/map/<マップ>/（11/23）・納品アイテム: tasks/items/（11/28）・パッチで変わったタスク: tasks/changes/（tools/changes.json があるときだけ。11/28）
 // データはツール本体と同じ json.tarkov.dev（PvP）。sitemap.xml もここで作り直す。
 // 使い方: node tools/gen-tasks.mjs   ※ 公開前に gen-en.mjs と一緒に実行する（tasks/ ja/ sitemap.xml を直接編集しない）
 //         公開して反映されたら node tools/indexnow.mjs で検索エンジンに知らせる
@@ -20,7 +21,7 @@ async function jd(p){
   }
   throw new Error("取得失敗: " + p);
 }
-const [rawT, en, ja, rawM, men, rawTr, ten, ien] = await Promise.all(["tasks", "tasks_en", "tasks_ja", "maps", "maps_en", "traders", "traders_en", "items_en"].map(jd));
+const [rawT, en, ja, rawM, men, rawTr, ten, ien, ija] = await Promise.all(["tasks", "tasks_en", "tasks_ja", "maps", "maps_en", "traders", "traders_en", "items_en", "items_ja"].map(jd));
 const has = (o, k) => k != null && o[k] != null && o[k] !== "";
 const tEN = k => has(en, k) ? String(en[k]).trim() : "";
 // 日本語の目標: tarkov.dev の日本語 → 訳が無ければツールの補足訳(ja-supplement.js、「※訳」付き) → 英語
@@ -28,9 +29,21 @@ const supW = {}; new Function("window", fs.readFileSync(path.join(root, "ja-supp
 const JA_SUPP = supW.__JA_SUPP__ || {};
 const HAS_JA = /[぀-ヿ一-鿿]/;
 const tJA = k => { const j = has(ja, k) ? String(ja[k]).trim() : ""; if(HAS_JA.test(j)) return j; if(JA_SUPP[k]) return JA_SUPP[k] + " ※訳"; return j || tEN(k); };
-const itemName = id => has(ien, id + " Name") ? ien[id + " Name"] : (has(en, id + " Name") ? en[id + " Name"] : id);
+// アイテム名: 日本語のページはゲームの日本語版と同じ名前（tarkov.dev の items_ja。無ければ英語）（11/28）
+const isJa = L => !!L && L.html === "ja";
+const itemName = (id, L) => isJa(L) && has(ija, id + " Name") ? ija[id + " Name"] : (has(ien, id + " Name") ? ien[id + " Name"] : (has(en, id + " Name") ? en[id + " Name"] : id));
 const QI = rawT.questItems || {};
-const qiName = id => { const q = QI[id]; const k = q && q.name; return has(ien, k) ? ien[k] : (has(en, k) ? en[k] : itemName(id)); };
+const qiName = (id, L) => { const q = QI[id]; const k = q && q.name; if(isJa(L) && has(ja, k)) return ja[k]; return has(ien, k) ? ien[k] : (has(en, k) ? en[k] : itemName(id, L)); };
+// ツールにある地図（マップ別ページの「地図で開く」は、ツールにある地図だけ）
+const TOOL_MAPS = new Set([...fs.readFileSync(path.join(root, "index.html"), "utf8").matchAll(/^\s*\{n:"([a-z0-9-]+)"/gm)].map(m => m[1]));
+// パッチで変わったタスク（tools/gen-changes.mjs が書く。無ければページを作らない）
+const CHG_FILE = path.join(root, "tools", "changes.json");
+const CHG = fs.existsSync(CHG_FILE) ? JSON.parse(fs.readFileSync(CHG_FILE, "utf8")) : null;
+const chgKind = {};
+if(CHG){ for(const a of CHG.added) chgKind[a.id] = "added"; for(const c of CHG.changed) chgKind[c.id] = "changed"; }
+const day = s => String(s || "").slice(0, 10);
+// 目標の「何が変わったか」（数は別に出すので除く）
+const whatTxt = (i, names, pre, sep) => { const w = (i.what || []).filter(x => x !== "count" && names[x]).map(x => names[x]); return w.length ? ` <span class="muted">(${pre}${w.join(sep)})</span>` : ""; };
 
 // マップ: 同じマップの別バージョン（GZ 21+、夜の Factory など）はまとめる（ツール本体の MAP_ALIAS と同じ）
 const ALIAS = { "ground-zero-21":"ground-zero", "ground-zero-tutorial":"ground-zero", "night-factory":"factory", "factory-night":"factory", "the-lab-dark":"the-lab" };
@@ -80,6 +93,35 @@ const LANGS = {
     mH1: nn => `${mapNameByNN[nn]} tasks`,
     mLead: (nn, n) => `${n} tasks with objectives on ${esc(mapNameByNN[nn])}, by trader. Each one lists what to do on this map; open it on the map to see the exact spots.`,
     hMaps: "Tasks by map", keysHere: "Keys", moreObjs: n => `+${n} more`,
+    // マップ別ページの「地図で開く」（11/28）
+    mCta: nn => `🗺️ Open ${mapNameByNN[nn]} in the map tool`,
+    mCtaNote: nn => `Opens Tarkov Task Map on ${esc(mapNameByNN[nn])}. Your selected tasks stay as they are — tick the tasks you want to do and their objective spots appear on the map.`,
+    // 納品アイテムの一覧（11/28）
+    navItems: "Task items", iNav: "📦 Items to hand in for tasks",
+    iTitle: "Escape from Tarkov task items: every item to hand in (FIR & counts) | Tarkov Task Map",
+    iDesc: n => `All ${n} items you hand in for Escape from Tarkov tasks: how many you need, which must be found in raid (FIR), and for which task. Check what to keep after a wipe.`,
+    iH1: "Task items to hand in",
+    iLead: n => `${n} items handed in for tasks, the ones used by the most tasks first. “FIR” means the item must be found in raid. Items you place or use in raid are listed further down.`,
+    iSearch: "Search items or tasks…", iTotal: (n, f) => `${num(n)} needed${f ? ` (${f === n ? "all" : num(f)} FIR)` : ""}`,
+    hGive: "Hand in", hPlant: "Place or use in raid", iPlantTotal: n => `${num(n)} needed`,
+    // パッチで変わったタスク（11/28）
+    cName: c => c.label || "the latest patch",
+    cTitle: c => `Escape from Tarkov ${c.label ? c.label + " " : ""}task changes: new, changed & removed tasks | Tarkov Task Map`,
+    cDesc: c => `Tasks added, changed or removed in Escape from Tarkov ${c.label || "the latest patch"} (checked ${day(c.curDate)}): ${c.added.length} new, ${c.changed.length} changed, ${c.removed.length} removed. Open any of them on the interactive map.`,
+    cH1: c => `${c.label ? c.label + " " : ""}task changes`,
+    cLead: c => `Compared with the task data of ${day(c.baseDate)} (checked ${day(c.curDate)}): ${c.added.length} new, ${c.changed.length} changed and ${c.removed.length} removed tasks.`,
+    hAdded: "New tasks", hChanged: "Changed tasks", hRemoved: "Removed tasks",
+    cBanner: c => `🆕 ${c.label || day(c.curDate)}: ${c.added.length} new, ${c.changed.length} changed, ${c.removed.length} removed tasks`,
+    cTaskNote: (k, c) => k === "added" ? `🆕 New in ${c.label || "the latest patch"}` : `🆕 Changed in ${c.label || "the latest patch"}`, cSee: "See all task changes",
+    chg: i => ({
+      name: () => `Renamed: ${esc(i.from)} → ${esc(i.to)}`, trader: () => `Trader: ${esc(i.from)} → ${esc(i.to)}`, level: () => `Minimum level: ${i.from} → ${i.to}`,
+      kappa: () => i.to ? "Now required for Kappa" : "No longer required for Kappa", lk: () => i.to ? "Now required for Lightkeeper" : "No longer required for Lightkeeper",
+      map: () => `Map: ${esc(mapNameByNN[i.from] || i.from || "any")} → ${esc(mapNameByNN[i.to] || i.to || "any")}`,
+      prereq: () => `Previous tasks:${i.added.length ? " added " + esc(i.added.join(", ")) : ""}${i.added.length && i.removed.length ? ";" : ""}${i.removed.length ? " removed " + esc(i.removed.join(", ")) : ""}`,
+      objAdded: () => `New objective: ${esc(i.en)}`, objRemoved: () => `Removed objective: ${esc(i.en)}`,
+      objChanged: () => `Objective changed: ${esc(i.en)}${i.countFrom !== i.countTo ? ` (count ${i.countFrom} → ${i.countTo})` : ""}${whatTxt(i, { text:"wording", items:"items", maps:"location", fir:"FIR", optional:"optional", type:"type" }, "changed: ", ", ")}`,
+      keys: () => "Keys needed changed",
+    }[i.k] || (() => esc(i.k)))(),
   },
   ja: {
     dir: "ja/tasks", base: "/ja/tasks/", html: "ja", objText: o => tJA(o.description),
@@ -106,13 +148,45 @@ const LANGS = {
     mH1: nn => `タルコフ ${mapNameByNN[nn]}${KANA[nn] ? `（${KANA[nn]}）` : ""}のタスク一覧`,
     mLead: (nn, n) => `${esc(mapNameByNN[nn])} で目標があるタスク ${n} 件を、トレーダー別に並べています。このマップでやることがわかり、地図を開けば正確な場所も見られます。`,
     hMaps: "マップ別のタスク一覧", keysHere: "鍵", moreObjs: n => `ほか ${n} 件`,
+    // マップ別ページの「地図で開く」（11/28）
+    mCta: nn => `🗺️ ${mapNameByNN[nn]} を地図で開く`,
+    mCtaNote: nn => `タルコフ タスクマップが ${esc(mapNameByNN[nn])} の地図で開きます（選んでいるタスクはそのまま）。やりたいタスクにチェックを入れると、目標の場所が地図に出ます。`,
+    // 納品アイテムの一覧（11/28）
+    navItems: "納品アイテム", iNav: "📦 タスクの納品アイテム一覧",
+    iTitle: "タルコフ タスクの納品アイテム一覧：必要数・FIR｜タルコフ タスクマップ",
+    iDesc: n => `Escape from Tarkov（タルコフ）のタスクで納品するアイテム ${n} 種類の一覧。必要な数、FIR（レイド内で入手）が必要か、どのタスクで使うかがわかります。ワイプ後に取っておくアイテムの確認に。`,
+    iH1: "タルコフ タスクの納品アイテム一覧",
+    iLead: n => `タスクで納品するアイテム ${n} 種類を、使うタスクが多い順に並べています。「FIR」はレイド内で見つけたもの（Found in Raid）が必要という意味です。レイド中に置く・使うアイテムは下にあります。`,
+    iSearch: "アイテム名・タスク名で検索…", iTotal: (n, f) => `合計 ${num(n)} 個${f ? (f === n ? "（すべて FIR）" : `（うち FIR ${num(f)}）`) : ""}`,
+    hGive: "納品する", hPlant: "レイド中に置く・使う", iPlantTotal: n => `合計 ${num(n)} 個`,
+    // パッチで変わったタスク（11/28）
+    cName: c => c.label || "最新のパッチ",
+    cTitle: c => `タルコフ ${c.label || "最新パッチ"}で変わったタスク：新タスク・変更・削除｜タルコフ タスクマップ`,
+    cDesc: c => `Escape from Tarkov（タルコフ）の ${c.label || "最新パッチ"}で追加・変更・削除されたタスクの一覧（${day(c.curDate)} 確認）。新しいタスク ${c.added.length}・変わったタスク ${c.changed.length}・なくなったタスク ${c.removed.length}。どのタスクも地図で目標の場所を表示できます。`,
+    cH1: c => `タルコフ ${c.label || "最新パッチ"}で変わったタスク`,
+    cLead: c => `${day(c.baseDate)} のタスクのデータと比べました（${day(c.curDate)} 確認）。新しいタスク ${c.added.length}・変わったタスク ${c.changed.length}・なくなったタスク ${c.removed.length}。`,
+    hAdded: "新しいタスク", hChanged: "変わったタスク", hRemoved: "なくなったタスク",
+    cBanner: c => `🆕 ${c.label || day(c.curDate)} で変わったタスク：新 ${c.added.length}・変更 ${c.changed.length}・削除 ${c.removed.length}`,
+    cTaskNote: (k, c) => k === "added" ? `🆕 ${c.label || "最新パッチ"}で追加されたタスク` : `🆕 ${c.label || "最新パッチ"}で内容が変わったタスク`, cSee: "変わったタスクの一覧",
+    chg: i => {
+      const jt = HAS_JA.test(i.ja || "") ? i.ja : i.en;
+      return ({
+        name: () => `名前が変更: ${esc(i.from)} → ${esc(i.to)}`, trader: () => `トレーダー: ${esc(i.from)} → ${esc(i.to)}`, level: () => `必要レベル: ${i.from} → ${i.to}`,
+        kappa: () => i.to ? "Kappa に必要になった" : "Kappa に不要になった", lk: () => i.to ? "Lightkeeper に必要になった" : "Lightkeeper に不要になった",
+        map: () => `マップ: ${esc(mapNameByNN[i.from] || i.from || "どこでも")} → ${esc(mapNameByNN[i.to] || i.to || "どこでも")}`,
+        prereq: () => `前のタスク:${i.added.length ? " 追加 " + esc(i.added.join(", ")) : ""}${i.added.length && i.removed.length ? "／" : ""}${i.removed.length ? " 削除 " + esc(i.removed.join(", ")) : ""}`,
+        objAdded: () => `目標が追加: ${esc(jt)}`, objRemoved: () => `目標が削除: ${esc(jt)}`,
+        objChanged: () => `目標が変更: ${esc(jt)}${i.countFrom !== i.countTo ? `（数 ${i.countFrom} → ${i.countTo}）` : ""}${whatTxt(i, { text:"文", items:"アイテム", maps:"場所", fir:"FIR", optional:"任意かどうか", type:"種類" }, "変わった点: ", "・")}`,
+        keys: () => "必要な鍵が変わった",
+      }[i.k] || (() => esc(i.k)))();
+    },
   },
 };
 
 // --- タスクを整える ---
 const tasks = Object.values(rawT.tasks).map(t => ({ raw:t, id:t.id, name:tEN(t.name) || t.id, trader:trName(t.trader), lvl:t.minPlayerLevel || 0, kappa:!!t.kappaRequired, lk:!!t.lightkeeperRequired }))
   .filter(t => t.name && t.name !== t.id);
-const used = new Set();
+const used = new Set(["map", "items", "changes"]);   // 特別なページのフォルダ名（下の SPECIAL と同じ）はタスクに使わない
 for(const t of tasks){
   let s = slugOf(t.raw.normalizedName) || slugOf(t.name) || t.id;
   if(used.has(s)) s += "-" + t.id.slice(-4);
@@ -149,25 +223,27 @@ const nnByName = Object.fromEntries(mapList.map(nn => [mapNameByNN[nn], nn]));
 const mapHref = (L, nn) => `${L.base}map/${nn}/`;
 // マップ名の並びを、マップ別ページへのリンクに（無いマップは文字のまま）
 const mapLinks = (L, names) => names.map(n => nnByName[n] ? `<a href="${mapHref(L, nnByName[n])}">${esc(n)}</a>` : esc(n)).join(", ");
-const itemList = (L, ids, max = 8) =>{ const n = ids.map(itemName); return n.length > max ? n.slice(0, max).join(", ") + L.more(n.length - max) : n.join(", "); };
+const itemList = (L, ids, max = 8, sep = ", ") =>{ const n = ids.map(id => itemName(id, L)); return n.length > max ? n.slice(0, max).join(sep) + L.more(n.length - max) : n.join(sep); };
 
 function objDetail(L, o){
   const d = [];
   const its = (o.items || []).map(x => typeof x === "object" ? x.id : x);
   if(["giveItem", "findItem", "sellItem", "plantItem"].includes(o.type) && its.length)
     d.push(`${o.count > 1 ? num(o.count) + " × " : ""}${esc(itemList(L, its))}${o.foundInRaid ? ` <span class="tag fir">${L.fir}</span>` : ""}`);
-  if(o.questItem) d.push(`${L.questItem}${esc(qiName(o.questItem))}${o.count > 1 ? " × " + o.count : ""}`);
-  if(o.markerItem) d.push(`${L.use}${esc(itemName(o.markerItem))}`);
+  if(o.questItem) d.push(`${L.questItem}${esc(qiName(o.questItem, L))}${o.count > 1 ? " × " + o.count : ""}`);
+  if(o.markerItem) d.push(`${L.use}${esc(itemName(o.markerItem, L))}`);
   if(o.type === "buildWeapon" && its.length) d.push(`${L.weapon}${esc(itemList(L, its, 4))}`);
   if(o.type === "shoot" && o.count > 1 && !/\d/.test(L.objText(o))) d.push(`× ${o.count}`);
   return d;
 }
-function keysOf(t){
-  const out = [];
-  for(const nk of (t.raw.neededKeys || [])) for(const k of (nk.keys || [])) out.push({ name:itemName(k), map:mapName(nk.map) });
+function keysOf(t, L){
+  const out = [], or = isJa(L) ? " または " : " or ";
+  // 日本語のページの鍵は、英語名も（）で添える（攻略サイトや会話では英語名で呼ぶことも多いため）
+  const kn = id => { const a = itemName(id, L), b = itemName(id); return isJa(L) && a !== b ? `${a}（${b}）` : a; };
+  for(const nk of (t.raw.neededKeys || [])) for(const k of (nk.keys || [])) out.push({ name:kn(k), map:mapName(nk.map) });
   for(const o of (t.raw.objectives || [])) for(const grp of (o.requiredKeys || [])){
-    const names = (grp || []).map(itemName).filter(Boolean);
-    if(names.length && !out.some(x => x.name === names.join(" or "))) out.push({ name:names.join(" or "), map:(o.maps || []).map(mapName).filter(Boolean)[0] || "" });
+    const names = (grp || []).map(kn).filter(Boolean);
+    if(names.length && !out.some(x => x.name === names.join(or))) out.push({ name:names.join(or), map:(o.maps || []).map(mapName).filter(Boolean)[0] || "" });
   }
   const seen = new Set();
   return out.filter(k => !seen.has(k.name) && seen.add(k.name));
@@ -178,10 +254,10 @@ function rewardsOf(L, t){
   for(const s of (r.traderStanding || [])) out.push(L.standing(esc(trName(s.trader)), `${s.standing > 0 ? "+" : ""}${s.standing}`));
   for(const it of (r.items || [])){
     const c = CUR[it.item];
-    out.push(c ? `${c}${num(it.count)}` : `${esc(itemName(it.item))}${it.count > 1 ? " × " + num(it.count) : ""}`);
+    out.push(c ? `${c}${num(it.count)}` : `${esc(itemName(it.item, L))}${it.count > 1 ? " × " + num(it.count) : ""}`);
   }
   for(const s of (r.skillLevelReward || [])) out.push(L.skill(esc(s.name), s.level));
-  for(const u of (r.offerUnlock || [])) out.push(L.offer(esc(itemName(u.item)), esc(trName(u.trader)), u.level));
+  for(const u of (r.offerUnlock || [])) out.push(L.offer(esc(itemName(u.item, L)), esc(trName(u.trader)), u.level));
   for(const u of (r.traderUnlock || [])) out.push(L.trUnlock(esc(trName(u.trader || u))));
   return out;
 }
@@ -211,7 +287,7 @@ ${MARK}
 <script data-goatcounter="https://tarkovtaskmap.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-<header class="top"><a class="brand" href="${L.toolHref}">🗺️ Tarkov Task Map</a><nav><a href="${L.base}">${L.navAll}</a><a href="${L.toolHref}">${L.navTool}</a><a href="${L === LANGS.en ? alt.ja : alt.en}" hreflang="${L === LANGS.en ? "ja" : "en"}">${L.otherLang}</a></nav></header>
+<header class="top"><a class="brand" href="${L.toolHref}">🗺️ Tarkov Task Map</a><nav><a href="${L.base}">${L.navAll}</a><a href="${L.base}items/">${L.navItems}</a><a href="${L.toolHref}">${L.navTool}</a><a href="${L === LANGS.en ? alt.ja : alt.en}" hreflang="${L === LANGS.en ? "ja" : "en"}">${L.otherLang}</a></nav></header>
 <main>`;
 const foot = L => `</main>
 <footer>
@@ -223,16 +299,39 @@ ${L.foot}
 const crumbs = items => ({ "@context":"https://schema.org", "@type":"BreadcrumbList", itemListElement: items.map((x, i) => ({ "@type":"ListItem", position:i + 1, name:x[0], item:x[1] })) });
 const urlOf = (lang, slug) => SITE + LANGS[lang].base.slice(1) + (slug ? slug + "/" : "");
 
+// タスクの名前と重ならない、特別なページのフォルダ（タスクに同じ名前ができたら、タスクの方に -id を付ける）
+const SPECIAL = ["map", "items", "changes"];
 // 古いページの片付け（このスクリプトが作ったものだけ）
 function cleanDir(dir){
   let removed = 0;
   for(const d of fs.readdirSync(dir, { withFileTypes:true })){
-    if(!d.isDirectory() || used.has(d.name) || d.name === "map") continue;   // map/ はマップ別の一覧（下で別に片付ける）
+    if(!d.isDirectory() || used.has(d.name) || SPECIAL.includes(d.name)) continue;   // マップ別・納品アイテム・変わったタスクは下で別に扱う
     const f = path.join(dir, d.name, "index.html");
     if(fs.existsSync(f) && fs.readFileSync(f, "utf8").includes(MARK)){ fs.rmSync(path.join(dir, d.name), { recursive:true }); removed++; }
   }
   return removed;
 }
+
+// 納品アイテム（11/28）: タスクで渡すアイテム（giveItem）と、レイド中に置く・使うアイテム（plantItem・mark）を、アイテムごとに集める。
+// 1 つの目標に候補が複数あるもの（どれか 1 つを渡す）は、候補の組で 1 行。お金（₽・$・€）は除く
+const objIds = o => (o.items || []).map(x => typeof x === "object" ? x.id : x).filter(Boolean);
+const DUP = new Set(tasks.map(t => t.name).filter((n, i, a) => a.indexOf(n) !== i));   // 名前が重なるタスク
+function collect(pick){
+  const rows = {};
+  for(const t of tasks) for(const o of t.raw.objectives || []){
+    const p = pick(o); if(!p) continue;
+    const key = p.its.slice().sort().join("|");
+    const r = rows[key] = rows[key] || { its: p.its, total: 0, fir: 0, uses: [] };
+    r.total += p.n; if(p.fir) r.fir += p.n;
+    const u = r.uses.find(x => x.t === t);
+    if(u){ u.n += p.n; u.fir = u.fir || p.fir; } else r.uses.push({ t, n: p.n, fir: p.fir });
+  }
+  for(const r of Object.values(rows)) r.uses.sort((a, b) => trRank(a.t.trader) - trRank(b.t.trader) || byLvlName(a.t, b.t));
+  return Object.values(rows).sort((a, b) => b.uses.length - a.uses.length || b.total - a.total || itemName(a.its[0]).localeCompare(itemName(b.its[0]), "en"));   // 使うタスクが多い順
+}
+const giveList = collect(o => { const its = objIds(o); return o.type === "giveItem" && its.length && !its.some(id => CUR[id]) ? { its, n: o.count || 1, fir: !!o.foundInRaid } : null; });
+const plantList = collect(o => o.type === "mark" && o.markerItem ? { its: [typeof o.markerItem === "object" ? o.markerItem.id : o.markerItem], n: 1, fir: false }
+  : (o.type === "plantItem" && objIds(o).length ? { its: objIds(o), n: o.count || 1, fir: false } : null));
 
 const report = [];
 for(const [lang, L] of Object.entries(LANGS)){
@@ -249,7 +348,7 @@ for(const [lang, L] of Object.entries(LANGS)){
       const det = objDetail(L, o);
       return `<li>${esc(L.objText(o))}${o.optional ? ` <span class="tag">${L.optional}</span>` : ""}${multiMap && om.length ? ` <span class="tag map">${esc(om.join(" / "))}</span>` : ""}${det.length ? `<div class="det">${det.join("<br>")}</div>` : ""}</li>`;
     }).join("\n");
-    const keys = keysOf(t), rewards = rewardsOf(L, t);
+    const keys = keysOf(t, L), rewards = rewardsOf(L, t);
     const prev = (t.raw.taskRequirements || []).map(r => byId[r.task]).filter(Boolean);
     const next = (nextOf[t.id] || []).slice().sort(byLvlName);
     const fails = (t.raw.failConditions || []).filter(c => c.type === "taskStatus" && byId[c.task] && (c.status || []).includes("complete")).map(c => byId[c.task]);
@@ -266,7 +365,7 @@ for(const [lang, L] of Object.entries(LANGS)){
 <p class="crumb"><a href="${L.base}">${L.crumbAll}</a> › <a href="${L.base}#${slugOf(t.trader)}">${esc(t.trader)}</a></p>
 <h1>${esc(t.name)}</h1>
 <p class="lead">${L.lead(t, mapTxt)}</p>
-<p><a class="cta" href="/#task=${t.id}">${L.cta}</a></p>
+${CHG && chgKind[t.id] ? `<p class="news">${L.cTaskNote(chgKind[t.id], CHG)} — <a href="${L.base}changes/">${L.cSee}</a></p>\n` : ""}<p><a class="cta" href="/#task=${t.id}">${L.cta}</a></p>
 <p class="muted small">${L.ctaNote}</p>
 <h2>${L.hObj}</h2>
 <ol class="objs">
@@ -300,8 +399,9 @@ ${t.raw.wikiLink ? `<p class="muted small">${L.moreDetails} <a href="${esc(t.raw
 <h1>${L.idxH1}</h1>
 <p class="lead">${L.idxLead(tasks.length)}</p>
 <p><a class="cta" href="${L.toolHref}">${L.idxCta}</a></p>
-<h2>${L.hMaps}</h2>
+${CHG ? `<p class="news"><a href="${L.base}changes/">${L.cBanner(CHG)}</a></p>\n` : ""}<h2>${L.hMaps}</h2>
 <nav class="jump maps">${mapList.map(nn => `<a href="${mapHref(L, nn)}">${esc(L.mName(nn))} <span class="muted">(${mapTasks[nn].length})</span></a>`).join("")}</nav>
+<p><a href="${L.base}items/">${L.iNav}</a> <span class="muted">(${giveList.length})</span></p>
 <input id="q" type="search" placeholder="${L.search}" aria-label="${L.search}" />
 <nav class="jump">${traders.map(tr => `<a href="#${slugOf(tr)}">${esc(tr)}</a>`).join("")}</nav>
 ${traders.map(tr => `<section id="${slugOf(tr)}"><h2>${esc(tr)} <span class="muted">(${groups[tr].length})</span></h2>
@@ -325,9 +425,11 @@ document.getElementById("q").addEventListener("input", function(){
     const g = {};
     for(const x of list) (g[x.t.trader] = g[x.t.trader] || []).push(x);
     const trs = Object.keys(g).sort((a, b) => trRank(a) - trRank(b) || a.localeCompare(b, "en"));
+    // 「地図で開く」: ツールにある地図なら、そのマップで開く（#map=）。無い地図（Icebreaker など）はツールの入口へ
+    const mcta = TOOL_MAPS.has(nn) ? `<p><a class="cta" href="${L.toolHref}#map=${nn}">${esc(L.mCta(nn))}</a></p>` : `<p><a class="cta" href="${L.toolHref}">${L.idxCta}</a></p>`;
     const item = ({ t, objs }) => {
       const texts = objs.map(o => L.objText(o)).filter(Boolean).map(s => s.replace(/\s+/g, " "));
-      const keys = keysOf(t).filter(k => !k.map || k.map === name).map(k => k.name);
+      const keys = keysOf(t, L).filter(k => !k.map || k.map === name).map(k => k.name);
       return `<li data-s="${esc(t.name.toLowerCase())}">${link(L, t)} <span class="muted">${L.lv} ${t.lvl || 1}${t.kappa ? " · ★" : ""}</span>` +
         (texts.length ? `<ul class="mobjs">${texts.slice(0, 4).map(s => `<li>${esc(s)}</li>`).join("")}${texts.length > 4 ? `<li class="muted">${L.moreObjs(texts.length - 4)}</li>` : ""}</ul>` : "") +
         (keys.length ? `<div class="mkeys">🔑 ${L.keysHere}: ${esc(keys.join(", "))}</div>` : "") + `</li>`;
@@ -339,10 +441,11 @@ document.getElementById("q").addEventListener("input", function(){
 <p class="crumb"><a href="${L.base}">${L.crumbAll}</a> › ${L.hMaps}</p>
 <h1>${esc(L.mH1(nn))}</h1>
 <p class="lead">${L.mLead(nn, list.length)}</p>
-<p><a class="cta" href="${L.toolHref}">${L.idxCta}</a></p>
-<nav class="jump">${trs.map(tr => `<a href="#${slugOf(tr)}">${esc(tr)}</a>`).join("")}</nav>
+${mcta}
+${TOOL_MAPS.has(nn) ? `<p class="muted small">${L.mCtaNote(nn)}</p>\n` : ""}<nav class="jump">${trs.map(tr => `<a href="#${slugOf(tr)}">${esc(tr)}</a>`).join("")}</nav>
 ${trs.map(tr => `<section id="${slugOf(tr)}"><h2>${esc(tr)} <span class="muted">(${g[tr].length})</span></h2>
 <ul class="tlist mlist">${g[tr].slice().sort((a, b) => byLvlName(a.t, b.t)).map(item).join("\n")}</ul></section>`).join("\n")}
+${mcta}
 <h2>${L.hMaps}</h2>
 <nav class="jump maps">${mapList.map(m => m === nn ? `<b>${esc(L.mName(m))}</b>` : `<a href="${mapHref(L, m)}">${esc(L.mName(m))}</a>`).join("")}</nav>
 <p class="muted small">${L.kappaNote}</p>
@@ -355,7 +458,69 @@ ${trs.map(tr => `<section id="${slugOf(tr)}"><h2>${esc(tr)} <span class="muted">
     const f = path.join(mapRoot, d.name, "index.html");
     if(d.isDirectory() && !mapList.includes(d.name) && fs.existsSync(f) && fs.readFileSync(f, "utf8").includes(MARK)) fs.rmSync(path.join(mapRoot, d.name), { recursive:true });
   }
-  report.push(`${lang}: ${written} ページ（削除 ${removed}）・マップ別 ${mapList.length}`);
+  // --- 納品アイテムの一覧（/tasks/items/）（11/28） ---
+  const itemRow = (r, plant) => {
+    const nm = itemList(L, r.its, 4, " / ");
+    // 日本語のページ: 1 品だけの行で、日本語名が英語名と違うときだけ英語名を小さく添える（英語名で探す人もいるため）
+    const enNm = isJa(L) && r.its.length === 1 && itemName(r.its[0], L) !== itemName(r.its[0]) ? itemName(r.its[0]) : "";
+    // 同じ名前のタスク（New Beginning が 4 つなど）は、必要レベルを添えて見分ける
+    const uses = r.uses.map(u => `${link(L, u.t)}${DUP.has(u.t.name) ? ` <span class="muted">(${L.lv} ${u.t.lvl || 1})</span>` : ""} ×${num(u.n)}${u.fir ? ` <span class="tag fir">FIR</span>` : ""}${u.t.kappa ? " ★" : ""}`).join(" · ");
+    const s = (nm + " " + r.its.map(id => itemName(id)).join(" ") + " " + r.uses.map(u => u.t.name).join(" ")).toLowerCase();
+    return `<li data-s="${esc(s)}"><b>${esc(nm)}</b>${enNm ? ` <span class="muted small">${esc(enNm)}</span>` : ""} <span class="muted">— ${plant ? L.iPlantTotal(r.total) : L.iTotal(r.total, r.fir)}</span><div class="iuses">${uses}</div></li>`;
+  };
+  const itemsUrl = urlOf(lang, "items");
+  const itemsHtml = head(L, {
+    title: L.iTitle, desc: L.iDesc(giveList.length), url: itemsUrl, alt: { en: urlOf("en", "items"), ja: urlOf("ja", "items") },
+    jsonld: crumbs([[L.crumbAll, urlOf(lang)], [L.iH1, itemsUrl]]),
+  }) + `
+<p class="crumb"><a href="${L.base}">${L.crumbAll}</a></p>
+<h1>${esc(L.iH1)}</h1>
+<p class="lead">${L.iLead(giveList.length)}</p>
+<input id="q" type="search" placeholder="${L.iSearch}" aria-label="${L.iSearch}" />
+<section id="give"><h2>${L.hGive} <span class="muted">(${giveList.length})</span></h2>
+<ul class="tlist ilist">${giveList.map(r => itemRow(r, false)).join("\n")}</ul></section>
+<section id="plant"><h2>${L.hPlant} <span class="muted">(${plantList.length})</span></h2>
+<ul class="tlist ilist">${plantList.map(r => itemRow(r, true)).join("\n")}</ul></section>
+<p class="muted small">${L.kappaNote}</p>
+<p><a class="cta" href="${L.toolHref}">${L.idxCta}</a></p>
+<script>
+document.getElementById("q").addEventListener("input", function(){
+  var q = this.value.trim().toLowerCase();
+  document.querySelectorAll(".tlist li").forEach(function(li){ li.style.display = !q || li.getAttribute("data-s").indexOf(q) >= 0 ? "" : "none"; });
+  document.querySelectorAll("main section").forEach(function(s){ s.style.display = s.querySelector('li:not([style*="none"])') ? "" : "none"; });
+});
+</script>
+` + foot(L);
+  fs.mkdirSync(path.join(outDir, "items"), { recursive:true });
+  fs.writeFileSync(path.join(outDir, "items", "index.html"), itemsHtml);
+
+  // --- パッチで変わったタスク（/tasks/changes/）: tools/changes.json があるときだけ（11/28） ---
+  const chgDir = path.join(outDir, "changes"), chgIdx = path.join(chgDir, "index.html");
+  if(CHG){
+    const addedT = CHG.added.map(a => byId[a.id]).filter(Boolean).sort((a, b) => trRank(a.trader) - trRank(b.trader) || byLvlName(a, b));
+    const chg = CHG.changed.map(c => ({ c, t: byId[c.id] })).filter(x => x.t).sort((a, b) => trRank(a.t.trader) - trRank(b.t.trader) || byLvlName(a.t, b.t));
+    const meta = t => `<span class="muted">${esc(t.trader)} · ${L.lv} ${t.lvl || 1}${t.kappa ? " · ★" : ""}</span>`;
+    const url = urlOf(lang, "changes");
+    const html = head(L, {
+      title: L.cTitle(CHG), desc: L.cDesc(CHG), url, alt: { en: urlOf("en", "changes"), ja: urlOf("ja", "changes") },
+      jsonld: crumbs([[L.crumbAll, urlOf(lang)], [L.cH1(CHG), url]]),
+    }) + `
+<p class="crumb"><a href="${L.base}">${L.crumbAll}</a></p>
+<h1>${esc(L.cH1(CHG))}</h1>
+<p class="lead">${L.cLead(CHG)}</p>
+<p><a class="cta" href="${L.toolHref}">${L.idxCta}</a></p>
+<h2>${L.hAdded} <span class="muted">(${addedT.length})</span></h2>
+<ul class="tlist">${addedT.map(t => `<li>${link(L, t)} ${meta(t)}<div class="iuses">${taskMaps(t).length ? mapLinks(L, taskMaps(t)) : esc(L.any)}</div></li>`).join("\n") || `<li class="muted">—</li>`}</ul>
+<h2>${L.hChanged} <span class="muted">(${chg.length})</span></h2>
+<ul class="tlist mlist">${chg.map(({ c, t }) => `<li>${link(L, t)} ${meta(t)}<ul class="mobjs">${c.items.map(i => `<li>${L.chg(i)}</li>`).join("")}</ul></li>`).join("\n") || `<li class="muted">—</li>`}</ul>
+<h2>${L.hRemoved} <span class="muted">(${CHG.removed.length})</span></h2>
+<ul class="tlist">${CHG.removed.map(r => `<li>${esc(r.nameEn)} <span class="muted">${esc(r.trader || "")} · ${L.lv} ${r.lvl || 1}</span></li>`).join("\n") || `<li class="muted">—</li>`}</ul>
+<p class="muted small">${L.kappaNote}</p>
+` + foot(L);
+    fs.mkdirSync(chgDir, { recursive:true });
+    fs.writeFileSync(chgIdx, html);
+  }else if(fs.existsSync(chgIdx) && fs.readFileSync(chgIdx, "utf8").includes(MARK)) fs.rmSync(chgDir, { recursive:true });
+  report.push(`${lang}: ${written} ページ（削除 ${removed}）・マップ別 ${mapList.length}・納品アイテム ${giveList.length}+${plantList.length}${CHG ? "・変わったタスク" : ""}`);
 }
 
 fs.writeFileSync(path.join(root, "tasks", "style.css"), `/* generated by tools/gen-tasks.mjs */
@@ -389,6 +554,8 @@ h2{font-size:18px;margin:26px 0 8px;border-bottom:1px solid var(--line);padding-
 .mobjs li{padding:1px 0;border:0}
 .mkeys{font-size:12px;color:#e0b060;margin-left:2px}
 .jump.maps a{white-space:nowrap}
+.news{background:#2a2418;border:1px solid #7a5b2b;border-radius:6px;padding:8px 12px}
+.iuses{font-size:13px;color:var(--dim);margin:1px 0 2px 2px}
 footer{max-width:820px;margin:0 auto;padding:16px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}
 `);
 
@@ -403,6 +570,8 @@ const urls = [
   ...PAGE_LANGS.map(L => entry(pageUrl(L), altTool, L.code === "ja" ? "1.0" : "0.9")),
   entry(urlOf("en"), altPair(""), "0.8"), entry(urlOf("ja"), altPair(""), "0.8"),
   ...mapList.flatMap(nn => [entry(urlOf("en", "map/" + nn), altPair("map/" + nn), "0.7"), entry(urlOf("ja", "map/" + nn), altPair("map/" + nn), "0.7")]),
+  entry(urlOf("en", "items"), altPair("items"), "0.7"), entry(urlOf("ja", "items"), altPair("items"), "0.7"),
+  ...(CHG ? [entry(urlOf("en", "changes"), altPair("changes"), "0.8"), entry(urlOf("ja", "changes"), altPair("changes"), "0.8")] : []),
 ];
 for(const t of tasks.slice().sort((a, b) => a.slug.localeCompare(b.slug))){
   urls.push(entry(urlOf("en", t.slug), altPair(t.slug), "0.6"), entry(urlOf("ja", t.slug), altPair(t.slug), "0.6"));

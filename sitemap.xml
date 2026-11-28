@@ -333,6 +333,20 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://tarkovtaskmap.github.io/tasks/items/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarkovtaskmap.github.io/tasks/items/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tarkovtaskmap.github.io/ja/tasks/items/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarkovtaskmap.github.io/tasks/items/" />
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tarkovtaskmap.github.io/ja/tasks/items/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarkovtaskmap.github.io/tasks/items/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tarkovtaskmap.github.io/ja/tasks/items/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarkovtaskmap.github.io/tasks/items/" />
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://tarkovtaskmap.github.io/tasks/a-big-loss-usec/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://tarkovtaskmap.github.io/tasks/a-big-loss-usec/" />
     <xhtml:link rel="alternate" hreflang="ja" href="https://tarkovtaskmap.github.io/ja/tasks/a-big-loss-usec/" />

@@ -123,6 +123,10 @@
   #langSel{font-size:11px;padding:3px 4px;flex:0 0 auto;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:4px}
   #toast{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:1200;background:#000d;color:var(--text);border:1px solid var(--accent);border-radius:6px;padding:8px 14px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s}
   #toast.show{opacity:1}
+  /* 長く使っている人への一言のお願い（1 回だけ・11/28） */
+  #askbox{position:fixed;left:12px;bottom:12px;z-index:1300;max-width:360px;background:var(--panel);color:var(--text);border:1px solid var(--accent);border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px #0009;font-size:13px;line-height:1.6}
+  #askbox .askrow{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+  @media (max-width:600px){ #askbox{left:8px;right:8px;max-width:none} }
   #fbLink{flex:0 0 auto;margin:8px 8px 8px 0;padding:6px 12px;font-size:12px;font-weight:700;white-space:nowrap;color:var(--accent2);background:#2a261c;border:1px solid var(--accent);border-radius:6px}
   #fbLink:hover{background:#352f22;border-color:var(--accent2)}
   #helpBtn{font-size:11px;padding:3px 9px;flex:0 0 auto;border-color:var(--accent);color:var(--accent2)}
@@ -888,7 +892,7 @@ const STR = {
     legendPmcSpawn:"PMCスポーン", legendScavSpawn:"Scavスポーン", legendRoute:"— — 巡回ルート(番号順)",
     legendToggle:open=>`凡例 ${open?"▲":"▼"}`,
     legendExitLine:fac=>`脱出（今回: <b>${fac==="scav"?"Scav":"PMC"}</b>出撃）: <span class="dot" style="background:var(--ok)"></span>PMC&nbsp; <span class="dot" style="background:var(--scav)"></span>Scav&nbsp; <span class="dot" style="background:var(--shared)"></span>共同(両方必要) — 「脱出地点」欄でチェックした地点のみ表示。階層バッジ付き=別フロアの脱出口`,
-    legendMarkerLine:'<span class="dot" style="background:#888"></span>丸=タスク目標(記号A/B..)　📌=自分のメモ(右クリックで追加)',
+    legendMarkerLine:'<span class="dot" style="background:#888"></span>丸=タスク目標(記号A/B..)　📌=自分のメモ(右クリックで追加・📌をクリックで編集/削除)',
     legendHazardLine:"破線で囲った範囲=危険地帯。範囲内に入ると危険",
     legendColorLine:"地図の色（tarkov.dev提供）: 濃い灰=建物内 / 斜線=階段・スロープ / 水色=水場 / 破線=マップ境界",
     legendLhTitle:"地図上の記号(re3mr.com提供の絵)",
@@ -1093,7 +1097,8 @@ const STR = {
     pinEdit:"編集", pinDelete:"削除",
     mapLoading:jp=>`${jp} を読み込み中…`,
     mapAttribution:'地図: <a href="https://tarkov.dev" target="_blank">tarkov.dev</a> (CC BY-NC-SA)',
-    lighthouseArtCredit:'Lighthouseの地図画像: <a href="https://reemr.se/Lighthouse/" target="_blank">re3mr.com</a> (CC BY-NC-SA 4.0)',
+    lighthouseArtCredit:'Lighthouseの地図画像: <a href="https://reemr.se/Lighthouse/" target="_blank" rel="noopener">RE3MR (re3mr.com)</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, ツール用に変換)',
+    askMsg:"いつも使っていただき、ありがとうございます。よければ、役に立っている点や欲しい機能を一言教えてください（匿名・1 分ほど）。", askSend:"💬 一言送る", askClose:"閉じる",
     fetchingFirst:"json.tarkov.dev から最新データを取得中…（初回は少し時間がかかります）",
     fetchingData:"json.tarkov.dev から最新データを取得中…",
     fetchFailed:msg=>`<div class="err">データ取得に失敗しました。<br>${msg}<br><br>ネット接続を確認し「データ更新」を押してください。</div>`,
@@ -1124,7 +1129,7 @@ const STR = {
     obsHelpBar:"配信用の表示です（OBS の中では、この案内は出ません。× で消せます）",
     // 新しくなったこと・お礼
     newsTip:"新しくなったこと", newsThanksTitle:"ありがとうございます", newsThanksBody:"ご意見・不具合の報告・翻訳の直しを送ってくださった皆さま、ありがとうございます。いただいた声をもとに直しています。", newsTrNote:"日本語と英語以外の画面は、機械翻訳をもとにしています。不自然な訳は、ご意見箱の「🌐 翻訳の直し」で教えてください。",
-    newsNames:"お名前の掲載をご了承いただいた方：", newsThanksHow:"お名前（ハンドルネーム）を載せてもよい方は、ご意見箱に「名前を載せてよい：○○」とお書きください。", pwLblPower:"電源", pwLblGate:"開閉", pwLblDrain:"排水", powerFor:n=>`${n} の電源・操作パネル`, powerAt:(f,l)=>`操作する場所：地図の「⚡ ${l}」の札${f ? "（" + f + "）" : ""}`, news1121:"巡回ルート番号が、別の階にある印を飛ばしていたのを直しました（例: Customs の The Courier → 寮の Golden Swag）。別の階の印も薄く「2F」などの札付きで番号に入り、押すとその階を表示できます。凡例には回る順番が出ます。ご報告ありがとうございました。", news1117b:"Shoreline・Customs などで、屋外のタスクの印が「地下」や「2F」として扱われ、地図が暗い階で開いていたのを直しました。階の決め方を tarkov.dev と同じにし、地下の脱出口（Customs の Old Gas Station、Reserve の D-2 など）も正しい階に出します。", news1117:"The Lab の脱出口を正しい階（地下・2F）に表示し、電源・開閉・排水の操作場所を「⚡ 電源」などの札で地図に出しました（Reserve の D-2 なども）。", news1116:"The Lab の地図が実際より大きく表示され、印の位置とずれていたのを直しました（全フロア）。", news1116b:"Mechanic の「To the Light」のタスク（Trust but Verify など）は、元のデータ（tarkov.dev）にまだ入っていないため表示できません。入りしだい自動で表示されます。", news1115:"韓国語の画面を追加しました。", news1114:"「𝕏 で共有」ボタンと、配信用の表示（OBS などに重ねられる、背景が透明な画面）を追加しました。",
+    newsNames:"お名前の掲載をご了承いただいた方：", newsThanksHow:"お名前（ハンドルネーム）を載せてもよい方は、ご意見箱に「名前を載せてよい：○○」とお書きください。", pwLblPower:"電源", pwLblGate:"開閉", pwLblDrain:"排水", powerFor:n=>`${n} の電源・操作パネル`, powerAt:(f,l)=>`操作する場所：地図の「⚡ ${l}」の札${f ? "（" + f + "）" : ""}`, news1129:"「タスクの納品アイテム一覧」のページを追加しました（全タスク一覧の上の「納品アイテム」から）。必要な数・FIR が要るか・どのタスクかが分かります。マップ別のタスク一覧から、そのマップのまま地図を開けるようにしました。日本語のタスクのページは、アイテムと鍵の名前をゲームの日本語版と同じにしました。地図に右クリックで付けた 📌 は、📌 をクリックすると編集・削除できます。", news1121:"巡回ルート番号が、別の階にある印を飛ばしていたのを直しました（例: Customs の The Courier → 寮の Golden Swag）。別の階の印も薄く「2F」などの札付きで番号に入り、押すとその階を表示できます。凡例には回る順番が出ます。ご報告ありがとうございました。", news1117b:"Shoreline・Customs などで、屋外のタスクの印が「地下」や「2F」として扱われ、地図が暗い階で開いていたのを直しました。階の決め方を tarkov.dev と同じにし、地下の脱出口（Customs の Old Gas Station、Reserve の D-2 など）も正しい階に出します。", news1117:"The Lab の脱出口を正しい階（地下・2F）に表示し、電源・開閉・排水の操作場所を「⚡ 電源」などの札で地図に出しました（Reserve の D-2 なども）。", news1116:"The Lab の地図が実際より大きく表示され、印の位置とずれていたのを直しました（全フロア）。", news1116b:"Mechanic の「To the Light」のタスク（Trust but Verify など）は、元のデータ（tarkov.dev）にまだ入っていないため表示できません。入りしだい自動で表示されます。", news1115:"韓国語の画面を追加しました。", news1114:"「𝕏 で共有」ボタンと、配信用の表示（OBS などに重ねられる、背景が透明な画面）を追加しました。",
     news1112:"スペイン語・トルコ語の画面、「📲 アプリとして使う」、ご意見箱の「🌐 翻訳の直し」を追加しました。", news1107:"日本語のタスクページ（📋 全タスク一覧）を追加しました。各タスクの目標・場所・報酬を日本語で確認できます。", news1104:"ドイツ語の画面を追加しました。",
     news1027:"スマホで使いやすくし、ポーランド語・ポルトガル語の画面を追加しました。", news1016:"Lighthouse の「Road to Military Base V-Ex」を地図に追加しました。", news1013:"条件のある脱出地点（登るための道具・バッグ不可・有料など）に印を付け、トランジットの行き先と条件を出すようにしました。",
   },
@@ -1188,7 +1193,7 @@ const STR = {
     legendPmcSpawn:"PMC spawn", legendScavSpawn:"Scav spawn", legendRoute:"— — Route (numbered order)",
     legendToggle:open=>`Legend ${open?"▲":"▼"}`,
     legendExitLine:fac=>`Extracts (this raid: <b>${fac==="scav"?"Scav":"PMC"}</b>): <span class="dot" style="background:var(--ok)"></span>PMC&nbsp; <span class="dot" style="background:var(--scav)"></span>Scav&nbsp; <span class="dot" style="background:var(--shared)"></span>Co-op (both required) — only extracts checked in “Extracts” show. Floor badge = extract is on a different floor`,
-    legendMarkerLine:'<span class="dot" style="background:#888"></span>Circle=task objective (letter A/B..)　📌=your note (right-click to add)',
+    legendMarkerLine:'<span class="dot" style="background:#888"></span>Circle=task objective (letter A/B..)　📌=your note (right-click to add; click the pin to edit/delete)',
     legendHazardLine:"Dashed outline=hazard area. Entering it is dangerous",
     legendColorLine:"Map colors (from tarkov.dev): dark gray=indoors / hatching=stairs・ramp / light blue=water / dashed=map boundary",
     legendLhTitle:"Map symbols (art by re3mr.com)",
@@ -1392,7 +1397,8 @@ const STR = {
     pinEdit:"Edit", pinDelete:"Delete",
     mapLoading:jp=>`Loading ${jp}…`,
     mapAttribution:'Map: <a href="https://tarkov.dev" target="_blank">tarkov.dev</a> (CC BY-NC-SA)',
-    lighthouseArtCredit:'Lighthouse map art: <a href="https://reemr.se/Lighthouse/" target="_blank">re3mr.com</a> (CC BY-NC-SA 4.0)',
+    lighthouseArtCredit:'Lighthouse map art: <a href="https://reemr.se/Lighthouse/" target="_blank" rel="noopener">RE3MR (re3mr.com)</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, converted for this tool)',
+    askMsg:"Thanks for using Tarkov Task Map! If you have a minute, tell us what helps you or what you'd like next (anonymous).", askSend:"💬 Send a note", askClose:"Close",
     fetchingFirst:"Fetching latest data from json.tarkov.dev… (first load takes a bit)",
     fetchingData:"Fetching latest data from json.tarkov.dev…",
     fetchFailed:msg=>`<div class="err">Failed to fetch data.<br>${msg}<br><br>Check your connection and press “Refresh data”.</div>`,
@@ -1430,7 +1436,7 @@ const STR = {
     newsThanksBody:"Thank you to everyone who has sent feedback, bug reports and translation fixes. Your messages are how this tool gets better.",
     newsTrNote:"Languages other than Japanese and English are based on machine translation. If something reads oddly, please let me know with “🌐 Translation fix” in the feedback form.",
     newsNames:"Listed with their permission:", newsThanksHow:"Want your name (or handle) listed here? Write “OK to list my name: ___” in the feedback form.",
-    pwLblPower:"Power", pwLblGate:"Gate", pwLblDrain:"Drain", powerFor:n=>`Power / control panel for ${n}`, powerAt:(f,l)=>`Where to activate: the “⚡ ${l}” tag on the map${f ? " (" + f + ")" : ""}`, news1121:"Fixed the numbered route skipping pins on other floors (e.g. Customs: The Courier → Golden Swag in the dorms). Pins on other floors are now numbered too, faded with a “2F”-style tag, and you can click one to show that floor. The legend now lists the visiting order. Thanks for the report!", news1117b:"Fixed outdoor task pins on Shoreline, Customs and other maps being treated as “Underground” or “2F” (the map opened on a dark floor). Floors now follow the same rules as tarkov.dev, and underground extracts (Customs’ Old Gas Station, Reserve’s D-2, etc.) show on the right floor.", news1117:"The Lab extracts now show on the right floor (basement / 2F), and the power, gate and drain controls are marked on the map with “⚡ Power”-style tags (also Reserve’s D-2 and more).", news1116:"Fixed The Lab map being drawn too large, which put pins in the wrong place (all floors).", news1116b:"Mechanic’s “To the Light” tasks (Trust but Verify, etc.) can’t be shown yet because they’re still missing from the data source (tarkov.dev). They’ll appear automatically once added.", news1115:"Added Korean.", news1114:"Added a “Share on 𝕏” button and a stream overlay (a transparent view you can put on top of your stream in OBS etc.).",
+    pwLblPower:"Power", pwLblGate:"Gate", pwLblDrain:"Drain", powerFor:n=>`Power / control panel for ${n}`, powerAt:(f,l)=>`Where to activate: the “⚡ ${l}” tag on the map${f ? " (" + f + ")" : ""}`, news1129:"Added a “Task items” page listing every item you hand in for tasks (how many, FIR or not, and for which task) — find it at the top of the task list. Per-map task pages now have a button that opens the tool on that map. Tip: click a 📌 note you added with right-click to edit or delete it.", news1121:"Fixed the numbered route skipping pins on other floors (e.g. Customs: The Courier → Golden Swag in the dorms). Pins on other floors are now numbered too, faded with a “2F”-style tag, and you can click one to show that floor. The legend now lists the visiting order. Thanks for the report!", news1117b:"Fixed outdoor task pins on Shoreline, Customs and other maps being treated as “Underground” or “2F” (the map opened on a dark floor). Floors now follow the same rules as tarkov.dev, and underground extracts (Customs’ Old Gas Station, Reserve’s D-2, etc.) show on the right floor.", news1117:"The Lab extracts now show on the right floor (basement / 2F), and the power, gate and drain controls are marked on the map with “⚡ Power”-style tags (also Reserve’s D-2 and more).", news1116:"Fixed The Lab map being drawn too large, which put pins in the wrong place (all floors).", news1116b:"Mechanic’s “To the Light” tasks (Trust but Verify, etc.) can’t be shown yet because they’re still missing from the data source (tarkov.dev). They’ll appear automatically once added.", news1115:"Added Korean.", news1114:"Added a “Share on 𝕏” button and a stream overlay (a transparent view you can put on top of your stream in OBS etc.).",
     news1112:"Added Spanish and Turkish, “📲 Install as app”, and “🌐 Translation fix” in the feedback form.", news1104:"Added German.",
     news1027:"Added task list pages (objectives, locations and rewards for every task), a better phone layout, and Polish and Portuguese.",
     news1016:"Added Lighthouse “Road to Military Base V-Ex” to the map.",
@@ -1485,12 +1491,18 @@ else { track("load/mode/" + MODE); track("load/lang/" + LANG); }
 (function(){   // 使用時間: タブが見えている時間を数え、5・15・30・60分に達したとき1回ずつだけ送る
   if(OBS) return;
   let sec = 0; const marks = { 300:"time/5min", 900:"time/15min", 1800:"time/30min", 3600:"time/60min" };
-  setInterval(() => { if(document.hidden) return; sec += 10; if(marks[sec]) track(marks[sec]); }, 10000);
+  setInterval(() => {
+    if(document.hidden) return; sec += 10;
+    if(marks[sec]) track(marks[sec]);
+    if(sec === 300 && VISIT_NEW) track("use/new-5min");   // 初めて来た人が 5 分以上使ったか（11/28）
+    if(sec >= 1800 && sec % 60 === 0) askTick();   // 30 分たったら、長く使っている人に一言のお願い（1 回だけ）
+  }, 10000);
 })();
 /* また来てくれたか: 前に開いてから何日ぶりか・使い始めて何日目かを、大まかな区分だけで数える（日時・個人は送らない）。
    30分以内の開き直し（言語やモードの切り替え・再読み込み）は同じ訪問として数えない。
    使い始めた日(eft_qm_first_v1)は 2026-09-20 からバックアップのお知らせ用に保存している */
 let PREV_VISIT = 0, VISIT_NEW = false;   // 「新しくなったこと」の印に使う（前に開いた時刻／はじめての人か）
+const DAYS_KEY = "eft_qm_days_v1", ASK_KEY = "eft_qm_ask_v1";   // 使った日の数・一言のお願いを出したか（下の askEligible）
 (function(){ try{
   if(OBS) return;   // 配信用の表示は数えない
   const SEEN = "eft_qm_seen_v1", FIRST = "eft_qm_first_v1", DAY = 864e5, now = Date.now();
@@ -1508,7 +1520,38 @@ let PREV_VISIT = 0, VISIT_NEW = false;   // 「新しくなったこと」の印
   touch();
   setInterval(() => { if(!document.hidden) touch(); }, 5 * 60000);   // 開いている間も更新（長く使う人の再読み込みを「また来た」にしない）
   addEventListener("pagehide", touch);
+  // 使った日の数（日付と回数だけを手元に保存。送らない）。一言のお願いを、何日も使っている人にだけ出すため（11/28）
+  const today = new Date().toDateString(), dv = JSON.parse(localStorage.getItem(DAYS_KEY) || "{}");
+  if(dv.d !== today) localStorage.setItem(DAYS_KEY, JSON.stringify({ d: today, n: (+dv.n || 0) + 1 }));
 }catch(e){} })();
+/* 長く使っている人への一言のお願い（11/28）: 熱心に使っている人の声を聞くため。
+   出すのは「3 日以上使った人、または 14 日以上前から使っている人」が、今回 30 分以上開いているときに 1 回だけ。
+   送る・閉じる・無視のどれでも二度と出さない。配信用の表示・ほかの窓が開いているときは出さない
+   （DAYS_KEY・ASK_KEY は上の「また来てくれたか」で使うので、その前で決めている） */
+let fbFromAsk = false;
+function askEligible(){
+  try{
+    if(OBS || localStorage.getItem(ASK_KEY)) return false;
+    const n = +(JSON.parse(localStorage.getItem(DAYS_KEY) || "{}").n) || 0;
+    const first = +localStorage.getItem("eft_qm_first_v1") || 0;
+    return n >= 3 || (!!first && Date.now() - first >= 14 * 864e5);
+  }catch(e){ return false; }
+}
+function askTick(){
+  if(document.getElementById("askbox") || document.querySelector("dialog[open]") || !askEligible()) return;
+  askShow();
+}
+function askShow(){
+  try{ localStorage.setItem(ASK_KEY, "shown " + new Date().toISOString().slice(0, 10)); }catch(e){}
+  const box = document.createElement("div");
+  box.id = "askbox"; box.setAttribute("role", "status");
+  box.innerHTML = `<div>${escH(T("askMsg"))}</div><div class="askrow"><button id="askclose">${escH(T("askClose"))}</button><button id="asksend" class="primary">${escH(T("askSend"))}</button></div>`;
+  document.body.appendChild(box);
+  track("use/ask-shown");
+  const done = how => { box.remove(); try{ localStorage.setItem(ASK_KEY, how + " " + new Date().toISOString().slice(0, 10)); }catch(e){} };
+  document.getElementById("askclose").onclick = () => { track("use/ask-close"); done("closed"); };
+  document.getElementById("asksend").onclick = () => { track("use/ask-open"); done("opened"); fbFromAsk = true; fbType = "idea"; fbOpen(); };
+}
 document.getElementById("langSel").onchange = (e) => {
   try{ localStorage.setItem("eft_qm_lang", e.target.value); }catch(err){}
   location.reload();
@@ -2554,7 +2597,7 @@ function questRow(t, chip){
   cb.type = "checkbox"; cb.checked = selected.has(t.id);
   cb.onchange = () => {
     cb.checked ? selected.add(t.id) : selected.delete(t.id);
-    if(cb.checked) track("use/select-task");
+    if(cb.checked){ track("use/select-task"); if(VISIT_NEW) trackOnce("use/new-select"); }   // 初めて来た人がタスクを選んだか（11/28）
     saveSel(); renderTabs(); refreshFloors(); renderLegend(); renderPrep(); updateSelInfo();
     renderQuestList();
   };
@@ -3985,6 +4028,17 @@ async function init(){
     }catch(e){ console.warn("共有コード読み込み失敗", e); }
   }
 
+  // マップ別のタスク一覧(/tasks/map/…)の「地図で開く」から来た場合: そのマップで開く。選んでいるタスクはそのまま（11/28）
+  const ml = (location.hash || "").match(/[#&]map=([a-z0-9-]+)/);
+  if(ml && !/[#&](task|s)=/.test(location.hash)){
+    try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+    const mn = canonMap(ml[1]);
+    if(MAPBY[mn]){
+      track("use/map-link");
+      curMap = mn; try{ localStorage.setItem(MAP_KEY, curMap); }catch(e){}
+      renderTabs(); if(opts.mapFilter === "__cur__") renderQuestList();
+    }
+  }
   await loadMap();
   showOverlay(false);
   // タスクページ(/tasks/…)の「地図で見る」から来た場合: そのタスクを選んで、地図をそのピンへ
@@ -3993,7 +4047,7 @@ async function init(){
     try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
     const t = TASKS.find(x => x.id === tl[1]);
     if(t){
-      track("use/task-link");
+      track("use/task-link"); if(VISIT_NEW) trackOnce("use/new-select");
       document.getElementById("guide").classList.add("hidden");   // 今回だけ説明を出さずに地図を見せる（次に開いたときは出る）
       await focusQuest(t, true);
       if(!selected.has(t.id)){
@@ -4078,6 +4132,7 @@ document.getElementById("helpdlg").addEventListener("click", e => { if(e.target.
 /* 新しくなったこと: 公開した変更の短いお知らせ（新しい順）。公開のたびに先頭へ足す（d = 公開した日、k = 文言のキー）。
    only = その言語の画面だけに出す。前に見たとき（初めてなら前回開いたとき）より新しいものがあると ✨ に赤い印が付く */
 const NEWS = [
+  { d:"2026-11-29", k:"news1129" },
   { d:"2026-11-21", k:"news1121" },
   { d:"2026-11-18", k:"news1117b" },
   { d:"2026-11-17", k:"news1117" },
@@ -4182,7 +4237,7 @@ document.getElementById("fbsend").onclick = async () => {
   fbBusy = true; btn.disabled = true; out.className = "muted"; out.textContent = T("fbSending");
   const fd = new URLSearchParams();
   fd.set(FEEDBACK_FORM.entry.type, FEEDBACK_FORM.types[fbType]);
-  fd.set(FEEDBACK_FORM.entry.msg, (FB_TAG[fbType] || "") + msg);
+  fd.set(FEEDBACK_FORM.entry.msg, (FB_TAG[fbType] || "") + (fbFromAsk ? "[ask]\n" : "") + msg);   // 一言のお願いから来た声には印
   fd.set(FEEDBACK_FORM.entry.env, fbInfoText());
   try{
     // Googleフォームは CORS ヘッダを返さないため no-cors で送る(結果は読めないが送信は行われる)

@@ -29,4 +29,6 @@ h2{font-size:18px;margin:26px 0 8px;border-bottom:1px solid var(--line);padding-
 .mobjs li{padding:1px 0;border:0}
 .mkeys{font-size:12px;color:#e0b060;margin-left:2px}
 .jump.maps a{white-space:nowrap}
+.news{background:#2a2418;border:1px solid #7a5b2b;border-radius:6px;padding:8px 12px}
+.iuses{font-size:13px;color:var(--dim);margin:1px 0 2px 2px}
 footer{max-width:820px;margin:0 auto;padding:16px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}
