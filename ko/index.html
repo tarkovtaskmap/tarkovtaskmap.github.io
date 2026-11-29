@@ -423,6 +423,28 @@
   .xcpop .xch{color:#f0a030;font-weight:700}
   #exList .exrow .xcnd{flex:0 0 auto;font-size:9px;padding:0 4px;border-radius:3px;border:1px solid #f0a030;color:#f0c070;white-space:nowrap;cursor:help}
   .minimark{width:13px;height:13px;border-radius:3px;border:1px solid #fff;box-shadow:0 0 0 1px #000;display:flex;align-items:center;justify-content:center;color:#000;font-weight:800;font-size:9px}
+  /* 鍵の場所（11/29〜）: 選んだ鍵の扉の印は、タスクの丸い印と見分けられるよう角の丸い四角・薄い黄色 */
+  .qmark.kmark{border-radius:4px;color:#000;text-shadow:none;font-size:9px}
+  .qmark .kbadge{position:absolute;right:-8px;top:-9px;font-size:9px;line-height:1;text-shadow:none;filter:drop-shadow(0 0 1px #000)}
+  .ksq{width:12px;height:12px;border-radius:3px;background:#ffe27a;border:2px solid #fff9;display:inline-block;flex:0 0 auto}
+  .rnum.k{color:#000 !important;text-shadow:none !important}
+  #keybox input[type=search]{width:100%}
+  #keyres .krow{display:flex;flex-direction:column;gap:1px;padding:3px 0;border-bottom:1px solid var(--line)}
+  #keyres .krow:last-of-type{border-bottom:0}
+  #keyres .kadd{text-align:left;padding:3px 7px;font-size:12px;white-space:normal}
+  #keyres .krow.on .kadd{border-color:#ffe27a;color:#ffe27a}
+  #keyres .kname{font-size:12px;padding:3px 7px;color:var(--dim)}
+  #keyres .kwhere{font-size:10.5px;color:var(--dim);padding-left:7px;line-height:1.35}
+  #keyres .kempty,#keyres .kmore{font-size:11px;padding:3px 2px}
+  #keychosen{margin-top:4px}
+  #keychosen > .muted{font-size:11px;line-height:1.45}
+  .kchip{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 6px;margin-top:4px;border:1px solid #ffe27a66;border-radius:6px;background:#ffe27a12}
+  .kchip .kcn{font-size:12px;font-weight:700;flex:1 1 auto;min-width:60%}
+  .kchip button{padding:1px 7px;font-size:11px}
+  .kchip .kmap.cur{border-color:#ffe27a;color:#ffe27a}
+  .kchip .kdel{margin-left:auto}
+  .kclear{margin-top:6px;font-size:11px}
+  .pitem .kshow{padding:0 5px;margin-left:4px;font-size:11px;line-height:1.5;flex:0 0 auto}
   .custcompin{font-size:17px;line-height:1;filter:drop-shadow(0 1px 2px #000);cursor:pointer}
   .leaflet-popup-content{font-size:12px;line-height:1.5}
   .leaflet-popup-content b{color:#111}
@@ -488,6 +510,15 @@
     <div id="bknote" class="hidden"></div>
     <div id="selbox"></div>
     <div id="prep"></div>
+
+    <details class="sect" id="keySect" open>
+      <summary data-i18n="keySection">🔑 鍵の場所</summary>
+      <div class="inner" id="keybox">
+        <div class="row"><input type="search" id="keyq" placeholder="鍵を探す（例: しゃいんりょう 314）" data-i18n-placeholder="keySearchPh" autocomplete="off" spellcheck="false" /></div>
+        <div id="keyres"></div>
+        <div id="keychosen"></div>
+      </div>
+    </details>
 
     <details class="sect" id="exitSect" open>
       <summary data-i18n="exitSection">脱出地点</summary>
@@ -906,18 +937,18 @@ const STR = {
     condFlare:item=>`合図ゾーンで緑フレアを打つ（${item}）`,
     condD2:"司令部エリアのレバーで電源を入れ、扉のボタンを押す",
     condBunker:"地上のレバーで発電機を動かし、約4分以内に脱出（警報・Raiderに注意）",
-    condSaferoom:"発電所で電源を入れ、Object #11SR keycard で入って扉を閉める（1回だけ）",
+    condSaferoom:"発電所で電源を入れ、オブジェクト #11SR のキーカードで入って扉を閉める（1回だけ）",
     condLabElev:a=>`電源パネル（${a}付近）を操作する（Raiderが出ることがある）`,
     condSewage:"パネルで排水する（約80秒）",
-    condLabGate:a=>`操作パネル（${a}）を使う。動かないレイドもあり、警報が鳴る。TerraGroup Labs keycard (Yellow) で警報を先に止められる（任意）`,
+    condLabGate:a=>`操作パネル（${a}）を使う。動かないレイドもあり、警報が鳴る。TerraGroup Labs キーカード (イエロー) で警報を先に止められる（任意）`,
     condTrainReserve:"レイド後半（残り約20〜10分）に到着し、約7分半だけ停車",
     condTrain:"時間になると到着し、少しの間だけ停車する列車",
     condWayUp:"レイド開始から15分後に開く",
     condVexLh:"料金は確認中。車がいないレイドもある。位置は地図の絵から手で置いたもの",
-    tcondLabCard:"TerraGroup Labs access keycard が1枚必要（使い捨て）",
-    tcondLabrys:"Labrys access keycard が必要（Resort 西棟地下の扉）",
+    tcondLabCard:"TerraGroup Labs アクセスキーカードが1枚必要（使い捨て）",
+    tcondLabrys:"Labrys アクセスキーカードが必要（Resort 西棟地下の扉）",
     tcondTerminal:"ゲーム内 21:00〜6:00 のみ。ストーリーの進行と入場用キーカード（使うと消費）も必要",
-    tcondSudak:"Sudak-Tudak marine repair kit が1個必要（使い捨て）",
+    tcondSudak:"Sudak-Tudak 海上修理キットが1個必要（使い捨て）",
     transitTo:d=>`トランジット → ${d}`,
     transitRules:"・レイド開始1分後から使える<br>・使うと他の脱出は使えなくなる<br>・ゾーン内で20秒待つと移動（出ると30秒に戻る）",
     transitGo:d=>`${d} の地図を開く`,
@@ -984,6 +1015,7 @@ const STR = {
 <li><b>巡回ルート番号</b>: チェックすると、ピンに①②③…と回る順番の番号が付き、最短順に線でつながる。このマップに印が 2 つ以上あるときに付き、別の階の印も薄く「2F」などの札付きで入る（押すとその階を表示）。回る順番は凡例にも出る。</li>
 <li><b>カスタムピン</b>: 地図を<b>右クリック</b>してメモ付きのピンを追加できる（ピンをクリックで編集・削除）。</li>
 <li><b>明るさ・コントラスト</b>: 地図の左上のスライダーで調整。</li>
+<li><b>🔑 鍵の場所</b>（左の欄）: 鍵の名前・読み仮名・部屋番号で探して選ぶと、その鍵で開く扉に 🔑 の印が付く（マップと階も切り替わる）。何本でも選べ、巡回ルートの番号にも入る。「施錠ドア」の印や、レイド前チェックの鍵の横の 🔑 からも選べる。</li>
 </ul></div></details>
 
 <details><summary>4. タスク一覧のマークと完了管理</summary><div><ul>
@@ -1129,6 +1161,7 @@ const STR = {
     obsHelpBar:"配信用の表示です（OBS の中では、この案内は出ません。× で消せます）",
     // 新しくなったこと・お礼
     newsTip:"新しくなったこと", newsThanksTitle:"ありがとうございます", newsThanksBody:"ご意見・不具合の報告・翻訳の直しを送ってくださった皆さま、ありがとうございます。いただいた声をもとに直しています。", newsTrNote:"日本語と英語以外の画面は、機械翻訳をもとにしています。不自然な訳は、ご意見箱の「🌐 翻訳の直し」で教えてください。",
+    keySection:"🔑 鍵の場所", keySearchPh:"鍵を探す（例: しゃいんりょう 314）", keyHint:"鍵の名前（日本語・英語）・読み仮名・部屋番号で探せます。選ぶと、その鍵で開く扉に 🔑 の印が付きます。何本でも選べます。", keyNoHit:"見つかりません", keyMore:n=>`ほか ${n} 本（もう少し詳しく入力してください）`, keyNoLoc:"場所のデータがありません", keyOtherMap:m=>`このツールに無いマップ: ${m}`, keyCount:n=>`${n} か所`, keyRemove:"外す", keyRemoveBtn:"🔑 この鍵を外す", keyClearAll:"鍵をすべて外す", keyChoose:"🔑 この鍵の扉をすべて表示", keyShowTip:"この鍵で開く扉を地図に表示", keyLabel:"開ける鍵", keyUnknown:"不明", keyTasks:"この鍵を使うタスク", keyNotOnMap:"このマップには無い", keyMapSwitched:m=>`${m} に切り替えました`, lockKindDoor:"ドア", lockKindTrunk:"車のドア・トランク", lockKindContainer:"入れ物", lockKindOther:"鍵", news1130:"「🔑 鍵の場所」を追加しました（左の欄）。鍵を選ぶと、その鍵で開く扉に印が付き、マップと階も切り替わります。日本語名・英語名・読み仮名（ひらがなのままで OK）・部屋番号で探せます。何本でも選べ、巡回ルートの番号にも入ります。あわせて、レイド前チェックと脱出の条件のアイテム名を、ゲームの日本語名で出すようにしました。",
     newsNames:"お名前の掲載をご了承いただいた方：", newsThanksHow:"お名前（ハンドルネーム）を載せてもよい方は、ご意見箱に「名前を載せてよい：○○」とお書きください。", pwLblPower:"電源", pwLblGate:"開閉", pwLblDrain:"排水", powerFor:n=>`${n} の電源・操作パネル`, powerAt:(f,l)=>`操作する場所：地図の「⚡ ${l}」の札${f ? "（" + f + "）" : ""}`, news1129:"「タスクの納品アイテム一覧」のページを追加しました（全タスク一覧の上の「納品アイテム」から）。必要な数・FIR が要るか・どのタスクかが分かります。マップ別のタスク一覧から、そのマップのまま地図を開けるようにしました。日本語のタスクのページは、アイテムと鍵の名前をゲームの日本語版と同じにしました。地図に右クリックで付けた 📌 は、📌 をクリックすると編集・削除できます。", news1121:"巡回ルート番号が、別の階にある印を飛ばしていたのを直しました（例: Customs の The Courier → 寮の Golden Swag）。別の階の印も薄く「2F」などの札付きで番号に入り、押すとその階を表示できます。凡例には回る順番が出ます。ご報告ありがとうございました。", news1117b:"Shoreline・Customs などで、屋外のタスクの印が「地下」や「2F」として扱われ、地図が暗い階で開いていたのを直しました。階の決め方を tarkov.dev と同じにし、地下の脱出口（Customs の Old Gas Station、Reserve の D-2 など）も正しい階に出します。", news1117:"The Lab の脱出口を正しい階（地下・2F）に表示し、電源・開閉・排水の操作場所を「⚡ 電源」などの札で地図に出しました（Reserve の D-2 なども）。", news1116:"The Lab の地図が実際より大きく表示され、印の位置とずれていたのを直しました（全フロア）。", news1116b:"Mechanic の「To the Light」のタスク（Trust but Verify など）は、元のデータ（tarkov.dev）にまだ入っていないため表示できません。入りしだい自動で表示されます。", news1115:"韓国語の画面を追加しました。", news1114:"「𝕏 で共有」ボタンと、配信用の表示（OBS などに重ねられる、背景が透明な画面）を追加しました。",
     news1112:"スペイン語・トルコ語の画面、「📲 アプリとして使う」、ご意見箱の「🌐 翻訳の直し」を追加しました。", news1107:"日本語のタスクページ（📋 全タスク一覧）を追加しました。各タスクの目標・場所・報酬を日本語で確認できます。", news1104:"ドイツ語の画面を追加しました。",
     news1027:"スマホで使いやすくし、ポーランド語・ポルトガル語の画面を追加しました。", news1016:"Lighthouse の「Road to Military Base V-Ex」を地図に追加しました。", news1013:"条件のある脱出地点（登るための道具・バッグ不可・有料など）に印を付け、トランジットの行き先と条件を出すようにしました。",
@@ -1285,6 +1318,7 @@ const STR = {
 <li><b>Route numbers</b>: when enabled, pins get ①②③… in a shortest-path order joined by a line. Needs 2 or more pins on the map; pins on other floors are included too (faded, with a “2F”-style tag — click to show that floor). The order is also listed in the legend.</li>
 <li><b>Custom pins</b>: <b>right-click</b> the map to add a pin with a note (click a pin to edit/delete).</li>
 <li><b>Brightness / contrast</b>: sliders at the top-left of the map.</li>
+<li><b>🔑 Key locations</b> (left panel): search a key by name or room number and pick it — every door it opens gets a 🔑 pin (the map and floor switch automatically). Pick as many keys as you like; they’re included in the route numbers. You can also pick a key from a “Locked door” marker, or with the 🔑 next to a key in the pre-raid checklist.</li>
 </ul></div></details>
 
 <details><summary>4. Task list marks &amp; completion</summary><div><ul>
@@ -1436,6 +1470,7 @@ const STR = {
     newsThanksBody:"Thank you to everyone who has sent feedback, bug reports and translation fixes. Your messages are how this tool gets better.",
     newsTrNote:"Languages other than Japanese and English are based on machine translation. If something reads oddly, please let me know with “🌐 Translation fix” in the feedback form.",
     newsNames:"Listed with their permission:", newsThanksHow:"Want your name (or handle) listed here? Write “OK to list my name: ___” in the feedback form.",
+    keySection:"🔑 Key locations", keySearchPh:"Search keys (e.g. dorm 314)", keyHint:"Pick a key to put a 🔑 pin on every door it opens. Pick as many as you like.", keyNoHit:"No matching keys", keyMore:n=>`${n} more — type more to narrow it down`, keyNoLoc:"No location data", keyOtherMap:m=>`On a map this tool doesn't have: ${m}`, keyCount:n=>`${n} lock${n === 1 ? "" : "s"}`, keyRemove:"Remove", keyRemoveBtn:"🔑 Remove this key", keyClearAll:"Remove all keys", keyChoose:"🔑 Show every door for this key", keyShowTip:"Show the doors this key opens", keyLabel:"Key", keyUnknown:"unknown", keyTasks:"Tasks that need it", keyNotOnMap:"not on this map", keyMapSwitched:m=>`Switched to ${m}`, lockKindDoor:"Door", lockKindTrunk:"Car door / trunk", lockKindContainer:"Container", lockKindOther:"Lock", news1130:"New: “🔑 Key locations” (left panel). Pick a key and every door it opens is pinned on the map — the map and floor switch automatically. Search by name, short name or room number; pick as many keys as you like, and they’re included in the route numbers.",
     pwLblPower:"Power", pwLblGate:"Gate", pwLblDrain:"Drain", powerFor:n=>`Power / control panel for ${n}`, powerAt:(f,l)=>`Where to activate: the “⚡ ${l}” tag on the map${f ? " (" + f + ")" : ""}`, news1129:"Added a “Task items” page listing every item you hand in for tasks (how many, FIR or not, and for which task) — find it at the top of the task list. Per-map task pages now have a button that opens the tool on that map. Tip: click a 📌 note you added with right-click to edit or delete it.", news1121:"Fixed the numbered route skipping pins on other floors (e.g. Customs: The Courier → Golden Swag in the dorms). Pins on other floors are now numbered too, faded with a “2F”-style tag, and you can click one to show that floor. The legend now lists the visiting order. Thanks for the report!", news1117b:"Fixed outdoor task pins on Shoreline, Customs and other maps being treated as “Underground” or “2F” (the map opened on a dark floor). Floors now follow the same rules as tarkov.dev, and underground extracts (Customs’ Old Gas Station, Reserve’s D-2, etc.) show on the right floor.", news1117:"The Lab extracts now show on the right floor (basement / 2F), and the power, gate and drain controls are marked on the map with “⚡ Power”-style tags (also Reserve’s D-2 and more).", news1116:"Fixed The Lab map being drawn too large, which put pins in the wrong place (all floors).", news1116b:"Mechanic’s “To the Light” tasks (Trust but Verify, etc.) can’t be shown yet because they’re still missing from the data source (tarkov.dev). They’ll appear automatically once added.", news1115:"Added Korean.", news1114:"Added a “Share on 𝕏” button and a stream overlay (a transparent view you can put on top of your stream in OBS etc.).",
     news1112:"Added Spanish and Turkish, “📲 Install as app”, and “🌐 Translation fix” in the feedback form.", news1104:"Added German.",
     news1027:"Added task list pages (objectives, locations and rewards for every task), a better phone layout, and Polish and Portuguese.",
@@ -1757,11 +1792,12 @@ function exitConds(mn, e){
 }
 const moneyStr = m => m.id === EUR_ID ? "€" + Number(m.count).toLocaleString("en-US") : Number(m.count).toLocaleString("en-US") + "₽";
 function condText(c){
-  if(c.k === "climb") return T("condClimb", c.items.map(i => i.name).join(" + "));
+  const inm = i => itemJa(i.id) || i.name;   // 日本語の画面はゲームの日本語名
+  if(c.k === "climb") return T("condClimb", c.items.map(inm).join(" + "));
   if(c.k === "nobag") return T("condNoBag");
-  if(c.k === "item")  return T("condHandIn", c.items[0].name);
+  if(c.k === "item")  return T("condHandIn", inm(c.items[0]));
   if(c.k === "pay")   return c.money ? T("condPay", moneyStr(c.money)) : T(c.t);
-  if(c.k === "flare") return T("condFlare", c.items[0].name);
+  if(c.k === "flare") return T("condFlare", inm(c.items[0]));
   return T(c.t, c.a);
 }
 const condLabel = c => c.k === "pay" && c.money ? moneyStr(c.money) : T("condLbl", c.k);
@@ -1914,7 +1950,7 @@ async function jdFetch(path){
   return r.json();
 }
 
-const CACHE_PREFIX = "eft_qm_cache_v11_";   // v11: スイッチの id（出口の電源パネル表示）
+const CACHE_PREFIX = "eft_qm_cache_v12_";   // v12: 施錠ドアの鍵・鍵の名前（鍵の場所） / v11: スイッチの id（出口の電源パネル表示）
 const CACHE_KEY = CACHE_PREFIX + LANG + (DATA_SRC === "pve" ? "_pve" : "");   // v9: 脱出の条件(req)を追加 / v7: 装備の条件(gear)を追加 / v6: ストーリー / v5: 失敗条件(failConditions)を追加 / v4: 1.1.5.0 ライトハウス改修で更新／言語別・データ元別に分離(条件文が言語焼き込みのため)
 const SEL_KEY   = MK("eft_qm_selected_v1");
 const OPT_KEY   = "eft_qm_opts_v1";
@@ -1928,6 +1964,21 @@ const LEVEL_KEY = MK("eft_qm_level_v1");  // プレイヤーレベル
 const CACHE_TTL = 1000*60*60*24; // 24h
 
 const ITEM_ICON = id => "https://assets.tarkov.dev/" + id + "-icon.webp";
+
+/* 鍵の場所（11/29〜）: 鍵の名前（英語・日本語）と読み仮名の表。次の 1 行は tools/gen-keys.mjs が作る（手で直さない。読みの直しは tools/key-yomi.json）
+   形: { 鍵のid: [英語名, 日本語名(英語と同じなら無し), 読み(｜区切り), 英語の略称] } */
+const KEY_TABLE = {"5448ba0b4bdc2d02308b456c":["Factory emergency exit key","Factory 非常口の鍵","factoryひじょうぐちのかぎ|ふぁくとりーひじょうぐちのかぎ"],"5672c92d4bdc2d180f8b4567":["Dorm room 118 key","社員寮118号室の鍵","しゃいんりょう118ごうしつのかぎ","Dorm 118"],"5780cda02459777b272ede61":["Dorm room 306 key","社員寮306号室の鍵","しゃいんりょう306ごうしつのかぎ","Dorm 306"],"5780cf692459777de4559321":["Dorm room 315 key","社員寮315号室の鍵","しゃいんりょう315ごうしつのかぎ","Dorm 315"],"5780cf722459777a5108b9a1":["Dorm room 308 key","社員寮308号室の鍵","しゃいんりょう308ごうしつのかぎ","Dorm 308"],"5780cf7f2459777de4559322":["Dorm room 314 marked key","マークの刻まれた社員寮314号室の鍵","まーくのきざまれたしゃいんりょう314ごうしつのかぎ","Dorm 314"],"5780cf942459777df90dcb72":["Dorm room 214 key","社員寮214号室の鍵","しゃいんりょう214ごうしつのかぎ","Dorm 214"],"5780cf9e2459777df90dcb73":["Dorm room 218 key","社員寮218号室の鍵","しゃいんりょう218ごうしつのかぎ","Dorm 218"],"5780cfa52459777dfb276eb1":["Dorm room 220 key","社員寮220号室の鍵","しゃいんりょう220ごうしつのかぎ","Dorm 220"],"5780d0532459777a5108b9a2":["Tarcone Director's office key","Tarcone 管理事務室の鍵","tarconeかんりじむしつのかぎ|たーこーんかんりじむしつのかぎ"],"5780d0652459777df90dcb74":["Gas station office key","ガソリンスタンドの事務室の鍵","がそりんすたんどのじむしつのかぎ","Gas office"],"5780d07a2459777de4559324":["Portable cabin key","ポータブルキャビンの鍵","ぽーたぶるきゃびんのかぎ"],"57a349b2245977762b199ec7":["Pumping station front door key","ポンプ室表口の鍵","ぽんぷしつおもてぐちのかぎ","Pump Frnt"],"590de4a286f77423d9312a32":["Folding car key"],"5913611c86f77479e0084092":["Trailer park portable cabin key","トレーラーパークの可搬式詰所の鍵","とれーらーぱーくのかはんしきつめしょのかぎ"],"5913651986f774432f15d132":["VAZ car key","VAZ 車の鍵","vazくるまのかぎ","Shestyorka"],"59136a4486f774447a1ed172":["Dorm guard desk key","寮の守衛室の鍵","りょうのしゅえいしつのかぎ","GDesk"],"59136e1e86f774432f15d133":["Dorm room 110 key","社員寮110号室の鍵","しゃいんりょう110ごうしつのかぎ","Dorm 110"],"59136f6f86f774447a1ed173":["Folding car key"],"591382d986f774465a6413a7":["Dorm room 105 key","社員寮105号室の鍵","しゃいんりょう105ごうしつのかぎ","Dorm 105"],"591383f186f7744a4c5edcf3":["Dorm room 104 key","社員寮104号室の鍵","しゃいんりょう104ごうしつのかぎ","Dorm 104"],"5913877a86f774432f15d444":["Gas station storage room key","ガソリンスタンドの物置の鍵","がそりんすたんどのものおきのかぎ","Gas store"],"5913915886f774123603c392":["Military checkpoint key","軍の検問所の鍵","ぐんのけんもんしょのかぎ"],"5914578086f774123569ffa4":["Dorm room 108 key","社員寮108号室の鍵","しゃいんりょう108ごうしつのかぎ","Dorm 108"],"59148c8a86f774197930e983":["Dorm room 204 key","社員寮204号室の鍵","しゃいんりょう204ごうしつのかぎ","Dorm 204"],"59148f8286f7741b951ea113":["Weapon safe key","武器保管庫の鍵","ぶきほかんこのかぎ","WSafe"],"591ae8f986f77406f854be45":["Yotota car key","Yotota 車の鍵","yototaくるまのかぎ|よとたくるまのかぎ"],"591afe0186f77431bd616a11":["ZB-014 key","ZB-014 の鍵","zb-014のかぎ"],"5937ee6486f77408994ba448":["Machinery key","特殊車両の鍵","とくしゅしゃりょうのかぎ"],"5938144586f77473c2087145":["Portable bunkhouse key","可搬式の詰所の鍵","かはんしきのつめしょのかぎ"],"5938504186f7740991483f30":["Dorm room 203 key","社員寮203号室の鍵","しゃいんりょう203ごうしつのかぎ","Dorm 203"],"593858c486f774253a24cb52":["Pumping station back door key","ポンプ室裏口の鍵","ぽんぷしつうらぐちのかぎ","Pump Back"],"5938603e86f77435642354f4":["Dorm room 206 key","社員寮206号室の鍵","しゃいんりょう206ごうしつのかぎ","Dorm 206"],"59387a4986f77401cc236e62":["Dorm room 114 key","社員寮114号室の鍵","しゃいんりょう114ごうしつのかぎ","Dorm 114"],"5938994586f774523a425196":["Dorm room 103 key","社員寮103号室の鍵","しゃいんりょう103ごうしつのかぎ","Dorm 103"],"593962ca86f774068014d9af":["Unknown key","用途不明の鍵","ようとふめいのかぎ"],"593aa4be86f77457f56379f8":["Dorm room 303 key","社員寮303号室の鍵","しゃいんりょう303ごうしつのかぎ","Dorm 303"],"5a0dc45586f7742f6b0b73e3":["Health Resort west wing office room 104 key","保養所 西棟診療室104号室の鍵","ほようしょにしとうしんりょうしつ104ごうしつのかぎ|ほようじょにしとうしんりょうしつ104ごうしつのかぎ|ほようしょにしむねしんりょうしつ104ごうしつのかぎ|ほようじょにしむねしんりょうしつ104ごうしつのかぎ","W104 San"],"5a0dc95c86f77452440fc675":["Health Resort west wing office room 112 key","保養所 西棟休憩室112号室の鍵","ほようしょにしとうきゅうけいしつ112ごうしつのかぎ|ほようじょにしとうきゅうけいしつ112ごうしつのかぎ|ほようしょにしむねきゅうけいしつ112ごうしつのかぎ|ほようじょにしむねきゅうけいしつ112ごうしつのかぎ","W112 San"],"5a0ea64786f7741707720468":["Health Resort east wing office room 107 key","保養所 東棟診療室107号室の鍵","ほようしょひがしとうしんりょうしつ107ごうしつのかぎ|ほようじょひがしとうしんりょうしつ107ごうしつのかぎ|ほようしょひがしむねしんりょうしつ107ごうしつのかぎ|ほようじょひがしむねしんりょうしつ107ごうしつのかぎ","E107 San"],"5a0ea69f86f7741cd5406619":["Health Resort east wing office room 108 key","保養所 東棟診療室108号室の鍵","ほようしょひがしとうしんりょうしつ108ごうしつのかぎ|ほようじょひがしとうしんりょうしつ108ごうしつのかぎ|ほようしょひがしむねしんりょうしつ108ごうしつのかぎ|ほようじょひがしむねしんりょうしつ108ごうしつのかぎ","E108 San"],"5a0ea79b86f7741d4a35298e":["Health Resort universal utility room key","保養所 保管室の鍵","ほようしょほかんしつのかぎ|ほようじょほかんしつのかぎ","San util."],"5a0eb38b86f774153b320eb0":["SMW car key","SMW 車の鍵","smwくるまのかぎ"],"5a0eb6ac86f7743124037a28":["Cottage back door key","コテージの裏口の鍵","こてーじのうらぐちのかぎ"],"5a0ec6d286f7742c0b518fb5":["Health Resort west wing room 205 key","保養所 西棟205号室の鍵","ほようしょにしとう205ごうしつのかぎ|ほようじょにしとう205ごうしつのかぎ|ほようしょにしむね205ごうしつのかぎ|ほようじょにしむね205ごうしつのかぎ","W205 San"],"5a0ec70e86f7742c0b518fba":["Health Resort west wing room 207 key","保養所 西棟207号室の鍵","ほようしょにしとう207ごうしつのかぎ|ほようじょにしとう207ごうしつのかぎ|ほようしょにしむね207ごうしつのかぎ|ほようじょにしむね207ごうしつのかぎ","W207 San"],"5a0ee30786f774023b6ee08f":["Health Resort west wing room 216 key","保養所 西棟216号室の鍵","ほようしょにしとう216ごうしつのかぎ|ほようじょにしとう216ごうしつのかぎ|ほようしょにしむね216ごうしつのかぎ|ほようじょにしむね216ごうしつのかぎ","W216 San"],"5a0ee34586f774023b6ee092":["Health Resort west wing room 220 key","保養所 西棟220号室の鍵","ほようしょにしとう220ごうしつのかぎ|ほようじょにしとう220ごうしつのかぎ|ほようしょにしむね220ごうしつのかぎ|ほようじょにしむね220ごうしつのかぎ","W220 San"],"5a0ee37f86f774023657a86f":["Health Resort west wing room 221 key","保養所 西棟221号室の鍵","ほようしょにしとう221ごうしつのかぎ|ほようじょにしとう221ごうしつのかぎ|ほようしょにしむね221ごうしつのかぎ|ほようじょにしむね221ごうしつのかぎ","W221 San"],"5a0ee4b586f7743698200d22":["Health Resort east wing room 206 key","保養所 東棟206号室の鍵","ほようしょひがしとう206ごうしつのかぎ|ほようじょひがしとう206ごうしつのかぎ|ほようしょひがしむね206ごうしつのかぎ|ほようじょひがしむね206ごうしつのかぎ","E206 San"],"5a0ee62286f774369454a7ac":["Health Resort east wing room 209 key","保養所 東棟209号室の鍵","ほようしょひがしとう209ごうしつのかぎ|ほようじょひがしとう209ごうしつのかぎ|ほようしょひがしむね209ごうしつのかぎ|ほようじょひがしむね209ごうしつのかぎ","E209 San"],"5a0ee72c86f77436955d3435":["Health Resort east wing room 213 key","保養所 東棟213号室の鍵","ほようしょひがしとう213ごうしつのかぎ|ほようじょひがしとう213ごうしつのかぎ|ほようしょひがしむね213ごうしつのかぎ|ほようじょひがしむね213ごうしつのかぎ","E213 San"],"5a0ee76686f7743698200d5c":["Health Resort east wing room 216 key","保養所 東棟216号室の鍵","ほようしょひがしとう216ごうしつのかぎ|ほようじょひがしとう216ごうしつのかぎ|ほようしょひがしむね216ごうしつのかぎ|ほようじょひがしむね216ごうしつのかぎ","E216 San"],"5a0eeb1a86f774688b70aa5c":["Health Resort west wing room 303 key","保養所 西棟303号室の鍵","ほようしょにしとう303ごうしつのかぎ|ほようじょにしとう303ごうしつのかぎ|ほようしょにしむね303ごうしつのかぎ|ほようじょにしむね303ごうしつのかぎ","W303 San"],"5a0eeb8e86f77461257ed71a":["Health Resort west wing room 309 key","保養所 西棟309号室の鍵","ほようしょにしとう309ごうしつのかぎ|ほようじょにしとう309ごうしつのかぎ|ほようしょにしむね309ごうしつのかぎ|ほようじょにしむね309ごうしつのかぎ","W309 San"],"5a0eebed86f77461230ddb3d":["Health Resort west wing room 325 key","保養所 西棟325号室の鍵","ほようしょにしとう325ごうしつのかぎ|ほようじょにしとう325ごうしつのかぎ|ほようしょにしむね325ごうしつのかぎ|ほようじょにしむね325ごうしつのかぎ","W325 San"],"5a0eec9686f77402ac5c39f2":["Health Resort east wing room 310 key","保養所 東棟310号室の鍵","ほようしょひがしとう310ごうしつのかぎ|ほようじょひがしとう310ごうしつのかぎ|ほようしょひがしむね310ごうしつのかぎ|ほようじょひがしむね310ごうしつのかぎ","E310 San"],"5a0eecf686f7740350630097":["Health Resort east wing room 313 key","保養所 東棟313号室の鍵","ほようしょひがしとう313ごうしつのかぎ|ほようじょひがしとう313ごうしつのかぎ|ほようしょひがしむね313ごうしつのかぎ|ほようじょひがしむね313ごうしつのかぎ","E313 San"],"5a0eed4386f77405112912aa":["Health Resort east wing room 314 key","保養所 東棟314号室の鍵","ほようしょひがしとう314ごうしつのかぎ|ほようじょひがしとう314ごうしつのかぎ|ほようしょひがしむね314ごうしつのかぎ|ほようじょひがしむね314ごうしつのかぎ","E314 San"],"5a0eedb386f77403506300be":["Health Resort east wing room 322 key","保養所 東棟322号室の鍵","ほようしょひがしとう322ごうしつのかぎ|ほようじょひがしとう322ごうしつのかぎ|ほようしょひがしむね322ごうしつのかぎ|ほようじょひがしむね322ごうしつのかぎ","E322 San"],"5a0eee1486f77402aa773226":["Health Resort east wing room 328 key","保養所 東棟328号室の鍵","ほようしょひがしとう328ごうしつのかぎ|ほようじょひがしとう328ごうしつのかぎ|ほようしょひがしむね328ごうしつのかぎ|ほようじょひがしむね328ごうしつのかぎ","E328 San"],"5a0eff2986f7741fd654e684":["Health Resort west wing room 321 safe key","保養所 西棟321号室の金庫の鍵","ほようしょにしとう321ごうしつのきんこのかぎ|ほようじょにしとう321ごうしつのきんこのかぎ|ほようしょにしむね321ごうしつのきんこのかぎ|ほようじょにしむね321ごうしつのきんこのかぎ","W321 safe"],"5a0f006986f7741ffd2fe484":["Weather station safe key","気象台の金庫の鍵","きしょうだいのきんこのかぎ"],"5a0f045e86f7745b0f0d0e42":["Gas station safe key","ガソリンスタンドの金庫の鍵","がそりんすたんどのきんこのかぎ","Gas safe"],"5a0f068686f7745b0d4ea242":["Cottage safe key","コテージの金庫の鍵","こてーじのきんこのかぎ"],"5a0f075686f7745bcc42ee12":["Store safe key","店の金庫の鍵","みせのきんこのかぎ"],"5a0f08bc86f77478f33b84c2":["Health Resort management office safe key","保養所 管理事務室の金庫の鍵","ほようしょかんりじむしつのきんこのかぎ|ほようじょかんりじむしつのきんこのかぎ"],"5a0f0f5886f7741c4e32a472":["Health Resort management warehouse safe key","保養所 管理棟倉庫の金庫の鍵","ほようしょかんりとうそうこのきんこのかぎ|ほようじょかんりとうそうこのきんこのかぎ"],"5a13ee1986f774794d4c14cd":["Health Resort west wing room 323 key","保養所 西棟323号室の鍵","ほようしょにしとう323ごうしつのかぎ|ほようじょにしとう323ごうしつのかぎ|ほようしょにしむね323ごうしつのかぎ|ほようじょにしむね323ごうしつのかぎ","W323 San"],"5a13eebd86f7746fd639aa93":["Health Resort west wing room 218 key","保養所 西棟218号室の鍵","ほようしょにしとう218ごうしつのかぎ|ほようじょにしとう218ごうしつのかぎ|ほようしょにしむね218ごうしつのかぎ|ほようじょにしむね218ごうしつのかぎ","W218 San"],"5a13ef0686f7746e5a411744":["Health Resort west wing room 219 key","保養所 西棟219号室の鍵","ほようしょにしとう219ごうしつのかぎ|ほようじょにしとう219ごうしつのかぎ|ほようしょにしむね219ごうしつのかぎ|ほようじょにしむね219ごうしつのかぎ","W219 San"],"5a13ef7e86f7741290491063":["Health Resort west wing room 301 key","保養所 西棟301号室の鍵","ほようしょにしとう301ごうしつのかぎ|ほようじょにしとう301ごうしつのかぎ|ほようしょにしむね301ごうしつのかぎ|ほようじょにしむね301ごうしつのかぎ","W301 San"],"5a13f24186f77410e57c5626":["Health Resort east wing room 222 key","保養所 東棟222号室の鍵","ほようしょひがしとう222ごうしつのかぎ|ほようじょひがしとう222ごうしつのかぎ|ほようしょひがしむね222ごうしつのかぎ|ほようじょひがしむね222ごうしつのかぎ","E222 San"],"5a13f35286f77413ef1436b0":["Health Resort east wing room 226 key","保養所 東棟226号室の鍵","ほようしょひがしとう226ごうしつのかぎ|ほようじょひがしとう226ごうしつのかぎ|ほようしょひがしむね226ごうしつのかぎ|ほようじょひがしむね226ごうしつのかぎ","E226 San"],"5a13f46386f7741dd7384b04":["Health Resort west wing room 306 key","保養所 西棟306号室の鍵","ほようしょにしとう306ごうしつのかぎ|ほようじょにしとう306ごうしつのかぎ|ほようしょにしむね306ごうしつのかぎ|ほようじょにしむね306ごうしつのかぎ","W306 San"],"5a144bdb86f7741d374bbde0":["Health Resort east wing room 205 key","保養所 東棟205号室の鍵","ほようしょひがしとう205ごうしつのかぎ|ほようじょひがしとう205ごうしつのかぎ|ほようしょひがしむね205ごうしつのかぎ|ほようじょひがしむね205ごうしつのかぎ","E205 San"],"5a144dfd86f77445cb5a0982":["Health Resort west wing room 203 key","保養所 西棟203号室の鍵","ほようしょにしとう203ごうしつのかぎ|ほようじょにしとう203ごうしつのかぎ|ほようしょにしむね203ごうしつのかぎ|ほようじょにしむね203ごうしつのかぎ","W203 San"],"5a1452ee86f7746f33111763":["Health Resort west wing room 222 key","保養所 西棟222号室の鍵","ほようしょにしとう222ごうしつのかぎ|ほようじょにしとう222ごうしつのかぎ|ほようしょにしむね222ごうしつのかぎ|ほようじょにしむね222ごうしつのかぎ","W222 San"],"5a145d4786f7744cbb6f4a12":["Health Resort east wing room 306 key","保養所 東棟306号室の鍵","ほようしょひがしとう306ごうしつのかぎ|ほようじょひがしとう306ごうしつのかぎ|ほようしょひがしむね306ごうしつのかぎ|ほようじょひがしむね306ごうしつのかぎ","E306 San"],"5a145d7b86f7744cbb6f4a13":["Health Resort east wing room 308 key","保養所 東棟308号室の鍵","ほようしょひがしとう308ごうしつのかぎ|ほようじょひがしとう308ごうしつのかぎ|ほようしょひがしむね308ごうしつのかぎ|ほようじょひがしむね308ごうしつのかぎ","E308 San"],"5a145ebb86f77458f1796f05":["Health Resort east wing room 316 key","保養所 東棟316号室の鍵","ほようしょひがしとう316ごうしつのかぎ|ほようじょひがしとう316ごうしつのかぎ|ほようしょひがしむね316ごうしつのかぎ|ほようじょひがしむね316ごうしつのかぎ","E316 San"],"5ad5ccd186f774446d5706e9":["OLI administration office key","OLI 管理事務室の鍵","oliかんりじむしつのかぎ|おりかんりじむしつのかぎ","OLI office"],"5ad5cfbd86f7742c825d6104":["OLI logistics department office key","OLI 物流部事務室の鍵","oliぶつりゅうぶじむしつのかぎ|おりぶつりゅうぶじむしつのかぎ","OLI Log."],"5ad5d20586f77449be26d877":["OLI outlet utility room key","OLI 備品保管室の鍵","oliびひんほかんしつのかぎ|おりびひんほかんしつのかぎ","OLI util."],"5ad5d49886f77455f9731921":["Power substation utility cabin key","変電所の作業小屋の鍵","へんでんしょのさぎょうこやのかぎ"],"5ad5d64486f774079b080af8":["NecrusPharm pharmacy key","薬局 NecrusPharm の鍵","やっきょくnecruspharmのかぎ|やっきょくねくらすふぁーむのかぎ"],"5ad5d7d286f77450166e0a89":["Kiba Arms outer door key","Kiba Arms の外部扉の鍵","kibaarmsのがいぶとびらのかぎ|きばarmsのがいぶとびらのかぎ","KIBA outer"],"5ad5db3786f7743568421cce":["EMERCOM medical unit key","EMERCOM の仮設診療所の鍵","emercomのかせつしんりょうしょのかぎ|えまーこむのかせつしんりょうしょのかぎ","EMC"],"5ad7217186f7746744498875":["OLI cash register key","OLI のレジの鍵","oliのれじのかぎ|おりのれじのかぎ","OLI reg."],"5ad7242b86f7740a6a3abd43":["IDEA cash register key","IDEA のレジの鍵","ideaのれじのかぎ|いであのれじのかぎ","IDEA reg."],"5ad7247386f7747487619dc3":["Goshan cash register key","Goshan のレジの鍵","goshanのれじのかぎ|ごーしゃんのれじのかぎ","Goshan reg."],"5addaffe86f77470b455f900":["Kiba Arms inner grate door key","Kiba Arms の鉄格子の鍵","kibaarmsのてつごうしのかぎ|きばarmsのてつごうしのかぎ","KIBA inner"],"5c1d0c5f86f7744bb2683cf0":["TerraGroup Labs keycard (Blue)","TerraGroup Labs キーカード (ブルー)","てらぐるーぷらぼきーかーど(ぶるー)"],"5c1d0d6d86f7744bb2683e1f":["TerraGroup Labs keycard (Yellow)","TerraGroup Labs キーカード (イエロー)","てらぐるーぷらぼきーかーど(いえろー)"],"5c1d0dc586f7744baf2e7b79":["TerraGroup Labs keycard (Green)","TerraGroup Labs キーカード (グリーン)","てらぐるーぷらぼきーかーど(ぐりーん)"],"5c1d0efb86f7744baf2e7b7b":["TerraGroup Labs keycard (Red)","TerraGroup Labs キーカード (レッド)","てらぐるーぷらぼきーかーど(れっど)"],"5c1d0f4986f7744bb01837fa":["TerraGroup Labs keycard (Black)","TerraGroup Labs キーカード (ブラック)","てらぐるーぷらぼきーかーど(ぶらっく)"],"5c1e2a1e86f77431ea0ea84c":["TerraGroup Labs manager's office room key","TerraGroup Labs 所長室の鍵","terragrouplabsしょちょうしつのかぎ|てらぐるーぷらぼしょちょうしつのかぎ","TGL MO"],"5c1e2d1f86f77431e9280bee":["TerraGroup Labs weapon testing area key","TerraGroup Labs 武器試験場の鍵","terragrouplabsぶきしけんじょうのかぎ|てらぐるーぷらぼぶきしけんじょうのかぎ","TGL WT"],"5c1e495a86f7743109743dfb":["TerraGroup Labs keycard (Violet)","TerraGroup Labs キーカード (ヴァイオレット)","てらぐるーぷらぼきーかーど(ゔぁいおれっと)"],"5c1f79a086f7746ed066fb8f":["TerraGroup Labs arsenal storage room key","TerraGroup Labs 保管室の鍵","terragrouplabsほかんしつのかぎ|てらぐるーぷらぼほかんしつのかぎ","TGL ASR"],"5c94bbff86f7747ee735c08f":["TerraGroup Labs access keycard","TerraGroup Labs アクセスキーカード","てらぐるーぷらぼあくせすきーかーど"],"5d08d21286f774736e7c94c3":["Shturman's stash key","Shturman の保管庫の鍵","shturmanのほかんこのかぎ|しゅとぅるまんのほかんこのかぎ","SSK"],"5d80c60f86f77440373c4ece":["RB-BK marked key","マークの刻まれた RB-BK の鍵","まーくのきざまれたrb-bkのかぎ"],"5d80c62a86f7744036212b3f":["RB-VO marked key","マークの刻まれた RB-VO の鍵","まーくのきざまれたrb-voのかぎ"],"5d80c66d86f774405611c7d6":["RB-AO key","RB-AO の鍵","rb-aoのかぎ"],"5d80c6c586f77440351beef1":["RB-OB key","RB-OB の鍵","rb-obのかぎ"],"5d80c6fc86f774403a401e3c":["RB-TB key","RB-TB の鍵","rb-tbのかぎ"],"5d80c78786f774403a401e3e":["RB-AK key","RB-AK の鍵","rb-akのかぎ"],"5d80c88d86f77440556dbf07":["RB-AM key","RB-AM の鍵","rb-amのかぎ"],"5d80c8f586f77440373c4ed0":["RB-OP key","RB-OP の鍵","rb-opのかぎ"],"5d80c93086f7744036212b41":["RB-MP11 key","RB-MP11 の鍵","rb-mp11のかぎ"],"5d80c95986f77440351beef3":["RB-MP12 key","RB-MP12 の鍵","rb-mp12のかぎ"],"5d80ca9086f774403a401e40":["RB-MP21 key","RB-MP21 の鍵","rb-mp21のかぎ"],"5d80cab086f77440535be201":["RB-MP22 key","RB-MP22の鍵","rb-mp22のかぎ"],"5d80cb3886f77440556dbf09":["RB-PSP1 key","RB-PSP1 の鍵","rb-psp1のかぎ"],"5d80cb5686f77440545d1286":["RB-PSV1 key","RB-PSV1 の鍵","rb-psv1のかぎ"],"5d80cb8786f774405611c7d9":["RB-PP key","RB-PP の鍵","rb-ppのかぎ"],"5d80cbd886f77470855c26c2":["RB-MP13 key","RB-MP13 の鍵","rb-mp13のかぎ"],"5d80ccac86f77470841ff452":["RB-ORB1 key","RB-ORB1 の鍵","rb-orb1のかぎ"],"5d80ccdd86f77474f7575e02":["RB-ORB2 key","RB-ORB2 の鍵","rb-orb2のかぎ"],"5d80cd1a86f77402aa362f42":["RB-ORB3 key","RB-ORB3 の鍵","rb-orb3のかぎ"],"5d8e0db586f7744450412a42":["RB-KORL key","RB-KORL の鍵","rb-korlのかぎ"],"5d8e0e0e86f774321140eb56":["RB-KPRL key","RB-KPRL の鍵","rb-kprlのかぎ"],"5d8e15b686f774445103b190":["HEP station storage room key","水力発電所の保管庫の鍵","すいりょくはつでんしょのほかんこのかぎ"],"5d8e3ecc86f774414c78d05e":["RB-GN key","RB-GN の鍵","rb-gnのかぎ"],"5d947d3886f774447b415893":["RB-SMP key","RB-SMP の鍵","rb-smpのかぎ"],"5d947d4e86f774447b415895":["RB-KSM key","RB-KSM の鍵","rb-ksmのかぎ"],"5d95d6be86f77424444eb3a7":["RB-PSV2 key","RB-PSV2 の鍵","rb-psv2のかぎ"],"5d95d6fa86f77424484aa5e9":["RB-PSP2 key","RB-PSP2 の鍵","rb-psp2のかぎ"],"5d9f1fa686f774726974a992":["RB-ST key","RB-ST の鍵","rb-stのかぎ"],"5da46e3886f774653b7a83fe":["RB-RS key","RB-RS の鍵","rb-rsのかぎ"],"5da5cdcd86f774529238fb9b":["RB-RH key","RB-RH の鍵","rb-rhのかぎ"],"5da743f586f7744014504f72":["USEC stash key","USECの隠し倉庫の鍵","usecのかくしそうこのかぎ|ゆーせっくのかくしそうこのかぎ"],"5e42c71586f7747f245e1343":["ULTRA medical storage key","ULTRA 医薬品保管室の鍵","ultraいやくひんほかんしつのかぎ|うるとらいやくひんほかんしつのかぎ","ULTRA med."],"5e42c81886f7742a01529f57":["Object #11SR keycard","オブジェクト #11SR のキーカード"],"5e42c83786f7742a021fdf3c":["Object #21WS keycard","オブジェクト #21WS のキーカード"],"5ede7a8229445733cb4c18e2":["RB-PKPM marked key","マークの刻まれた RB-PKPM の鍵","まーくのきざまれたrb-pkpmのかぎ"],"5ede7b0c6d23e5473e6e8c66":["RB-RLSA key","RB-RLSA の鍵","rb-rlsaのかぎ"],"5efde6b4f5448336730dbd61":["Keycard with a blue marking","青い印のついたキーカード","あおいしるしのついたきーかーど"],"5eff09cd30a7dc22fd1ddfed":["Health Resort office key with a blue tape","青いテープの貼られた保養所の事務室の鍵","あおいてーぷのはられたほようしょのじむしつのかぎ|あおいてーぷのはられたほようじょのじむしつのかぎ","San tape"],"61a64428a8c6aa1b795f0ba1":["Convenience store storage room key","コンビニエンスストアの貯蔵室の鍵","こんびにえんすすとあのちょぞうしつのかぎ"],"61a6444b8c141d68246e2d2f":["Hillside house key","丘陵地の家の鍵","きゅうりょうちのいえのかぎ"],"61a6446f4b5f8b70f451b166":["Cold storage room key"],"61a64492ba05ef10d62adcc1":["Rogue USEC stash key","Rogue USEC の保管庫の鍵","rogueusecのほかんこのかぎ|ろーぐゆーせっくのほかんこのかぎ"],"61aa5aed32a4743c3453d319":["Police truck cabin key","護送車の車室の鍵","ごそうしゃのしゃしつのかぎ"],"61aa5b518f5e7a39b41416e2":["Merin car trunk key","Merin 車のトランクの鍵","merinくるまのとらんくのかぎ|めりんくるまのとらんくのかぎ"],"61aa5b7db225ac1ead7957c1":["USEC cottage first safe key","USEC の1番金庫の鍵","usecの1ばんきんこのかぎ|ゆーせっくの1ばんきんこのかぎ","USEC 1"],"61aa5ba8018e9821b7368da9":["USEC cottage second safe key","USEC の2番金庫の鍵","usecの2ばんきんこのかぎ|ゆーせっくの2ばんきんこのかぎ","USEC 2"],"61aa81fcb225ac1ead7957c3":["Rogue USEC workshop key","Rogue USEC の作業小屋の鍵","rogueusecのさぎょうこやのかぎ|ろーぐゆーせっくのさぎょうこやのかぎ"],"62987c658081af308d7558c6":["Radar station commandant room key","レーダー管制施設の指揮官室の鍵","れーだーかんせいしせつのしきかんしつのかぎ"],"62987cb98081af308d7558c8":["Conference room key","会議室の鍵","かいぎしつのかぎ","Conf."],"62987da96188c076bc0d8c51":["Operating room key","手術室の鍵","しゅじゅつしつのかぎ","OR"],"62987dfc402c7f69bf010923":["Substation marked key"],"62987e26a77ec735f90a2995":["Water treatment plant storage room key","浄水場の保管室の鍵","じょうすいじょうのほかんしつのかぎ","WTP store"],"62a09ec84f842e1bd12da3f2":["Missam forklift key","Missam のフォークリフトの鍵","missamのふぉーくりふとのかぎ|みっさむのふぉーくりふとのかぎ","Danex"],"62a9cb937377a65d7b070cef":["Rogue USEC barrack key","Rogue USEC の兵舎の鍵","rogueusecのへいしゃのかぎ|ろーぐゆーせっくのへいしゃのかぎ"],"6391fcf5744e45201147080f":["Primorsky Ave apartment key","プリモルスキー通りの賃貸住宅の鍵","ぷりもるすきーどおりのちんたいじゅうたくのかぎ"],"6398fd8ad3de3849057f5128":["Backup hideout key","予備の隠れ家の鍵","よびのかくれがのかぎ"],"63a39667c9b3aa4b61683e98":["Financial institution office key","金融機関の執務室の鍵","きんゆうきかんのしつむしつのかぎ","Finance"],"63a397d3af870e651d58e65b":["Car dealership closed section key","カーディーラーの立入禁止区画の鍵","かーでぃーらーのたちいりきんしくかくのかぎ","LexOs sect."],"63a399193901f439517cafb6":["Car dealership director's office room key","カーディーラーの役員室の鍵","かーでぃーらーのやくいんしつのかぎ","LexOs"],"63a39c69af870e651d58e6aa":["Store manager's key","店舗責任者の鍵","てんぽせきにんしゃのかぎ"],"63a39c7964283b5e9c56b280":["Concordia security room key","コンコルディアの警備室の鍵","こんこるでぃあのけいびしつのかぎ","Conc sec."],"63a39cb1c9b3aa4b61683ee2":["Construction site bunkhouse key","建設現場の寝床の鍵","けんせつげんばのねどこのかぎ","Construct."],"63a39ce4cd6db0635c1975fa":["Supply department director's office key","供給部門責任者の事務室の鍵","きょうきゅうぶもんせきにんしゃのじむしつのかぎ","Supp."],"63a39ddda3a2b32b5f6e007a":["Apartment locked room safe key","","","Apt. safe"],"63a39df18a56922e82001f25":["Zmeisky 5 apartment 20 key","ズミ―スキー通り5番地のアパート20号室の鍵","ずみーすきーどおり5ばんちのあぱーと20ごうしつのかぎ","Zm apt. 20"],"63a39dfe3901f439517cafba":["Zmeisky 3 apartment 8 key","ズミ―スキー通り3番地のアパート8号室の鍵","ずみーすきーどおり3ばんちのあぱーと8ごうしつのかぎ","Zm apt. 8"],"63a39e1d234195315d4020bd":["Primorsky 46-48 skybridge key","プリモルスキー通り46～48番地 スカイブリッジの鍵","ぷりもるすきーどおり46~48ばんちすかいぶりっじのかぎ","Skybridge 46-48"],"63a39e49cd6db0635c1975fc":["Archive room key","資料室の鍵","しりょうしつのかぎ","Archives"],"63a39e5b234195315d4020bf":["Housing office second floor safe key","","","HO 2"],"63a39e6acd6db0635c1975fe":["Housing office first floor safe key","","","HO 1"],"63a39f08cd6db0635c197600":["Pinewood hotel room 215 key","ホテルの215号室の鍵","ほてるの215ごうしつのかぎ","Pnwd 215"],"63a39f18c2d53c2c6839c1d3":["Pinewood hotel room 206 key","ホテルの206号室の鍵","ほてるの206ごうしつのかぎ","Pnwd 206"],"63a39f6e64283b5e9c56b289":["Iron gate key","鉄格子の扉の鍵","てつごうしのとびらのかぎ"],"63a39fc0af870e651d58e6ae":["Chekannaya 15 apartment key","チェカンナヤ通り15番地の賃貸住宅の鍵","ちぇかんなやどおり15ばんちのちんたいじゅうたくのかぎ","Chek. 15"],"63a39fd1c9b3aa4b61683efb":["Stair landing key","階段の踊り場の鍵","かいだんのおどりばのかぎ","Stairs"],"63a39fdf1e21260da44a0256":["Cargo container mesh door key","輸送コンテナの鉄格子の扉の鍵","ゆそうこんてなのてつごうしのとびらのかぎ"],"63a3a93f8a56922e82001f5d":["Abandoned factory marked key","マークの刻まれた廃工場の鍵","まーくのきざまれたはいこうじょうのかぎ","Aband."],"63a71e781031ac76fe773c7d":["Concordia apartment 8 room key","コンコルディア・アパート 8号室の鍵","こんこるでぃあ・あぱーと8ごうしつのかぎ","Conc 8"],"63a71e86b7f4570d3a293169":["Concordia apartment 64 office room key","コンコルディア・アパート 64号室の事務室の鍵","こんこるでぃあ・あぱーと64ごうしつのじむしつのかぎ","Conc off."],"63a71e922b25f7513905ca20":["Concordia apartment 64 key","コンコルディア・アパート 64号室の鍵","こんこるでぃあ・あぱーと64ごうしつのかぎ","Conc 64"],"63a71eb5b7f4570d3a29316b":["Primorsky 48 apartment key","プリモルスキー通り48番地の集合住宅の鍵","ぷりもるすきーどおり48ばんちのしゅうごうじゅうたくのかぎ","Prim 48"],"63a71ed21031ac76fe773c7f":["Financial institution small office key","金融機関の事務室の鍵","きんゆうきかんのじむしつのかぎ","Finance s"],"64ccc1d4a0f13c24561edf27":["Concordia apartment 34 room key","コンコルディア・アパート 34号室の鍵","こんこるでぃあ・あぱーと34ごうしつのかぎ","Conc 34"],"64ccc1ec1779ad6ba200a137":["Concordia apartment 8 home cinema key","コンコルディア・アパート 8号室のシアタールームの鍵","こんこるでぃあ・あぱーと8ごうしつのしあたーるーむのかぎ"],"64ccc1f4ff54fb38131acf27":["Concordia apartment 63 room key","コンコルディア・アパート 63号室の鍵","こんこるでぃあ・あぱーと63ごうしつのかぎ","Conc 63"],"64ccc1fe088064307e14a6f7":["Beluga restaurant director key","レストラン \"ベルーガ\" の支配人の鍵","れすとらん\"べるーが\"のしはいにんのかぎ"],"64ccc206793ca11c8f450a38":["TerraGroup meeting room key","TerraGroup の会議室の鍵","terragroupのかいぎしつのかぎ|てらぐるーぷのかいぎしつのかぎ","TG meeting"],"64ccc2111779ad6ba200a139":["Tarbank cash register department key","タルバンクのレジ部門の鍵","たるばんくのれじぶもんのかぎ"],"64ccc246ff54fb38131acf29":["X-ray room key","放射線治療室の鍵","ほうしゃせんちりょうしつのかぎ"],"64ccc24de61ea448b507d34d":["TerraGroup security armory key","TerraGroup の警備用武器保管室の鍵","terragroupのけいびようぶきほかんしつのかぎ|てらぐるーぷのけいびようぶきほかんしつのかぎ","TG arm."],"64ccc25f95763a1ae376e447":["Mysterious room marked key","マークの刻まれた怪しい部屋の鍵","まーくのきざまれたあやしいへやのかぎ","Chek. 13"],"64ccc268c41e91416064ebc7":["PE teacher's office key","体育教師の事務室の鍵","たいいくきょうしのじむしつのかぎ"],"64ce572331dd890873175115":["Aspect company office key","Aspect 社オフィスの鍵","aspectしゃおふぃすのかぎ|あすぺくとしゃおふぃすのかぎ"],"64d4b23dc1b37504b41ac2b6":["Rusted bloody key","錆びと血の鍵","さびとちのかぎ"],"6581998038c79576a2569e11":["Unity Credit Bank cash register key","Unity Credit 銀行レジの鍵","unitycreditぎんこうれじのかぎ|ゆにてぃくれじっとぎんこうれじのかぎ","UC reg."],"658199972dc4e60f6d556a2f":["Underground parking utility room key","地下駐車場ユーティリティルームの鍵","ちかちゅうしゃじょうゆーてぃりてぃるーむのかぎ"],"658199a0490414548c0fa83b":["Horse restaurant toilet key","","ほーすrestauranttoiletkey"],"658199aa38c79576a2569e13":["TerraGroup science office key","TerraGroup 科学オフィスの鍵","terragroupかがくおふぃすのかぎ|てらぐるーぷかがくおふぃすのかぎ"],"6582dbe43a2e5248357dbe9a":["\"Negotiation\" room key","「交渉室」の鍵","「こうしょうしつ」のかぎ","Negotiations"],"6582dbf0b8d7830efc45016f":["Relaxation room key","リラクゼーションルームの鍵","りらくぜーしょんるーむのかぎ"],"6582dc4b6ba9e979af6b79f4":["MVD academy entrance hall guard room key","MVD アカデミー エントランスホールの守衛室の鍵","mvdあかでみーえんとらんすほーるのしゅえいしつのかぎ"],"6582dc5740562727a654ebb1":["Real estate agency office room key","不動産会社オフィスの鍵","ふどうさんかいしゃおふぃすのかぎ"],"6582dc63cafcd9485374dbc5":["Unity Credit Bank archive room key","Unity Credit 銀行資料室の鍵","unitycreditぎんこうしりょうしつのかぎ|ゆにてぃくれじっとぎんこうしりょうしつのかぎ","UC arch."],"66265d7be65f224b2e17c6aa":["USEC cottage room key","USEC コテージの部屋の鍵","usecこてーじのへやのかぎ|ゆーせっくこてーじのへやのかぎ","USEC cott."],"664d3db6db5dea2bad286955":["Shatun's hideout key","Shatun のハイドアウトの鍵","shatunのはいどあうとのかぎ|しゃとぅんのはいどあうとのかぎ"],"664d3dd590294949fe2d81b7":["Grumpy's hideout key","","ぐらんぴー'shideoutkey"],"664d3ddfdda2e85aca370d75":["Voron's hideout key","","ぼろん'shideoutkey"],"664d3de85f2355673b09aed5":["Leon's hideout key","","れおん'shideoutkey"],"664d4b0103ef2c61246afb56":["Dorm overseer key","寮の監督の鍵","りょうのかんとくのかぎ"],"66acd6702b17692df20144c0":["TerraGroup storage room keycard","TerraGroup ストレージルーム キーカード","てらぐるーぷすとれーじるーむきーかーど","Polikhim"],"6711039f9e648049e50b3307":["TerraGroup Labs residential unit keycard","TerraGroup Labs 住居区画キーカード","terragrouplabsじゅうきょくかくきーかーど|てらぐるーぷらぼじゅうきょくかくきーかーど","Res. unit"],"6761a6ccd9bbb27ad703c48a":["Old house room key","古い家の部屋の鍵","ふるいいえのへやのかぎ","Depot"],"6761a6f90575f25e020816a4":["Company director's room key","会社役員室の鍵","かいしゃやくいんしつのかぎ"],"678fa929819ddc4c350c0317":["Valve handwheel","バルブハンドル"],"679b9716597ba2ed120c3d3f":["Knossos LLC facility key","Knossos LLC の施設の鍵","knossosllcのしせつのかぎ|くのっそすllcのしせつのかぎ"],"679b9819a2f2dd4da9023512":["Labrys access keycard","Labrys アクセスキーカード","らぶりすあくせすきーかーど"],"679baa2c61f588ae2b062a24":["Key 01","キー 01"],"679baa4f59b8961f370dd683":["Key 02","キー 02"],"679baa5a59b8961f370dd685":["Key 03","キー 03"],"679baa9091966fe40408f149":["Key 04","キー 04"],"679baace4e9ca6b3d80586b2":["Observation room key","観測室の鍵","かんそくしつのかぎ","Observe"],"679baae891966fe40408f14c":["Torture room key","拷問室の鍵","ごうもんしつのかぎ"],"679bab714e9ca6b3d80586b4":["Corpse room key","遺体安置所の鍵","いたいあんちしょのかぎ","Corpses"],"679bac1d61f588ae2b062a26":["Labyrinth key","Labyrinth の鍵","labyrinthのかぎ|らびりんすのかぎ"],"67ab3d4b83869afd170fdd3f":["BBQ-S43 gas torch","BBQ-S43 ガストーチ"],"67bdea8667098e658f064695":["Kruglov's RFID keycard","クルグロフの RFID キーカード"],"67bdf04d66ca1d79a2024637":["Activated Kruglov's RFID keycard","アクティベートされたクルグロフの RFID キーカード","","RFID act."],"67bdf0e67c1ef7a648043531":["Keycard from Kruglov's safe","クルグロフの金庫からのキーカード","くるぐろふのきんこからのきーかーど"],"67c031b79320f644db06f456":["Blank RFID keycard","空の RFID キーカード","からのrfidきーかーど"],"67c033fd0610e91bea056998":["Reprogrammed RFID keycard with Mr. Kerman's hash codes","Mr.Kerman のハッシュコードで再プログラムされた RFID キーカード","mr.kermanのはっしゅこーどでさいぷろぐらむされたrfidきーかーど","RFID Mr.K"],"67c04a6f9152fbdfa306cc66":["Reprogrammed RFID keycard with Prapor's hash codes","Prapor のハッシュコードで再プログラムされた RFID キーカード","praporのはっしゅこーどでさいぷろぐらむされたrfidきーかーど","RFID Prap."],"67c04dac9320f644db06f45c":["RFID keycard with unknown name","名前が不明な RFID キーカード","なまえがふめいなrfidきーかーど","RFID L."],"67e183377c6c2011970f3149":["Ariadne symbol key","アリアドネーシンボルキー"],"67ee7680562d5057e60ccc3a":["TerraGroup corporate apartment key","TerraGroup の社宅の鍵","terragroupのしゃたくのかぎ|てらぐるーぷのしゃたくのかぎ","TG apt."],"6866ad3853330f9b83064cf9":["Black Division keycard","Black Division のキーカード","ぶらっくでぃびじょんのきーかーど","BD"],"6866adbe09b973bf45094339":["Pier door key","埠頭のドアの鍵","ふとうのどあのかぎ"],"68c14b734a7e0bada00f8fd4":["Reprogrammed keycard for A.P.'s apartment lock (Green)","A.P. のアパート用に再プログラムされたキーカード (グリーン)","a.p.のあぱーとようにさいぷろぐらむされたきーかーど(ぐりーん)","A.P. Green"],"68c165f1903341d88b092b2a":["Cardinal apartment key","Cardinal アパートの鍵","cardinalあぱーとのかぎ|かーでぃなるあぱーとのかぎ"],"68cc09872bdcc15c010c2668":["Station 14-4 KORD Arshavin K. pass (Restored)","ステーション 14-4 KORD アルシャヴィン K. のパス (Restored)","","14-4 rst."],"68e63b56ad8cba49190ea529":["Rus Post car key","ロシア郵便の車の鍵","ろしあゆうびんのくるまのかぎ"],"68e7d904aded99fd1a0624f2":["Reprogrammed keycard for A.P.'s apartment lock (Red)","A.P. のアパート用に再プログラムされたキーカード (レッド)","a.p.のあぱーとようにさいぷろぐらむされたきーかーど(れっど)","A.P. Red"],"68e7d984308332889e0b5e71":["Reprogrammed keycard for A.P.'s apartment lock (Blue)","A.P. のアパート用に再プログラムされたキーカード (ブルー)","a.p.のあぱーとようにさいぷろぐらむされたきーかーど(ぶるー)","A.P. Blue"],"68e95d71a3d110355b03e529":["Elektronik's key","Elektronik の鍵","elektronikのかぎ|えれくとろにくのかぎ"],"68e95f4fa4a577e907015787":["Reshala's bunkhouse key","Reshala の詰所の鍵","reshalaのつめしょのかぎ|れしゃらのつめしょのかぎ"],"68e960db934bf7b02d005dab":["Zmeisky 3 apartment key","ズミ―スキー通り 3番地 のアパートの鍵","ずみーすきーどおり3ばんちのあぱーとのかぎ","Zm. 3"],"68e96180901b9b10270f1eed":["Cult victim's apartment key","カルト被害者のアパートの鍵","かるとひがいしゃのあぱーとのかぎ"],"68e9654d72488961110dbf69":["RB-PKPTS key","RB-PKPTS の鍵","rb-pkptsのかぎ"],"6939948dc2ceb9acd7082eb2":["Old house toilet key","","","Depot T."],"69bb3e54d6c67f6265004ab9":["Boreas engine room keycard","Boreas engine room キーカード","ぼれあすengineroomきーかーど"],"69bb3ec9f609db77390b0e1a":["Boreas crew quarters keycard","","ぼれあすcrewquarterskeycard","CQ"],"69bb3f278af9f360ee010a7a":["Compartment C-1 keycard","","","С-1"],"69bb3f7df94327bc0f0230c9":["Compartment C-3 keycard"],"6a33c17933cff6b88c08902e":["Admin's key"],"6a8d581fe74010bf70069d83":["Lighthouse island stash key","","らいとはうすislandstashkey"],"6aa2f6565d82e97ee9076820":["ZB-1013 key","ZB-1013 の鍵","zb-1013のかぎ"],"6aa2f73005eae7bedb0ad83e":["Security post key","セキュリティポストの鍵","せきゅりてぃぽすとのかぎ"]};
+/* アイテムの日本語名（11/30〜）: 日本語の画面では、レイド前チェックと脱出の条件のアイテムをゲームの日本語名で出す（鍵は上の KEY_TABLE）。
+   次の 1 行も tools/gen-keys.mjs が作る。データ（同梱データ・キャッシュ）は英語名のままで、表示するときだけ置き換える。形: { アイテムのid: 日本語名(英語と違うものだけ) } */
+const ITEM_JA = {"5448be9a4bdc2dfd2f8b456a":"RGD-5 手榴弾","5448fee04bdc2dbc018b4567":"水の入ったボトル (0.6L)","5449016a4bdc2d6f028b456f":"ルーブル紙幣","544fb5454bdc2df8738b456a":"Leatherman マルチツール","5645bcc04bdc2d363b8b4572":"Peltor ComTac 2 ヘッドセット (ODグリーン)","56742c2e4bdc2d95058b456d":"Zibbo ライター","569668774bdc2da2298b4568":"ユーロ紙幣","5710c24ad2720bc3458b45a3":"F-1 ハンドグレネード","5734758f24597738025ee253":"金のチェーンネックレス","5737292724597765e5728562":"5.45x39mm BP弾 弾薬パック（120発）","57372a7f24597766fe0de0c1":"5.45x39mm BP弾 弾薬パック（120発）","57372ac324597767001bc261":"5.45x39mm BP弾 弾薬パック（30発）","57372b832459776701014e41":"5.45x39mm BS弾 弾薬パック（120発）","57372bad245977670b7cd242":"5.45x39mm BS弾 弾薬パック（120発）","57372bd3245977670b7cd243":"5.45x39mm BS弾 弾薬パック（30発）","57372c21245977670937c6c2":"5.45x39mm BT弾 弾薬パック（120発）","57372c56245977685e584582":"5.45x39mm BT弾 弾薬パック（120発）","57372c89245977685d4159b1":"5.45x39mm BT弾 弾薬パック（30発）","57372d1b2459776862260581":"5.45x39mm PP弾 弾薬パック（120発）","57372d4c245977685a3da2a1":"5.45x39mm PP弾 弾薬パック（120発）","57372db0245977685d4159b2":"5.45x39mm PP弾 弾薬パック（30発）","57ac965c24597706be5f975c":"ELCAN SpecterDR 1x/4x スコープ","57aca93d2459771f2c7e26db":"ELCAN SpecterDR 1x/4xスコープ(FDE)","588892092459774ac91d4b11":"Lobaev Arms DVL-10 7.62x51 ボルトアクション スナイパーライフル","58d3db5386f77426186285a0":"M67 ハンドグレネード","590a3efd86f77437d351a25b":"ガスアナライザー","590c2e1186f77425357b6124":"ツールセット","590c5a7286f7747884343aea":"ガンパウダー \"カイト\"","590c5d4b86f774784e1b9c45":"イスクラ レーションパック","590c62a386f77412b0130255":"暗号化されたスライド式 USB フラッシュドライブ","590dde5786f77405e71908b2":"バンクケース","5910922b86f7747d96753483":"カーボンケース","591092ef86f7747bb8703422":"機密文書 0022 のケース","591093bb86f7747caa7bb2ee":"封書","5937fd0086f7742bf33fc198":"チェーンの付いた青銅の懐中時計","5938188786f77474f723e87f":"機密文書 0031 のケース","5938878586f7741b797c562f":"機密文書 0052 のケース","593965cf86f774087a77e1b6":"機密文書 0048 のケース","5939a00786f7742fe8132936":"金メッキの Zibbo ライター","5939e5a786f77461f11c0098":"機密文書 0013 のケース","5939e9b286f77462a709572c":"TerraGroup のロゴが入った封書","593a87af86f774122f54a951":"試薬の入った注射器","5991b51486f77447b112d44f":"MS2000 マーカー","59e35cbb86f7741778269d83":"コルゲートチューブ","59faf7ca86f7740dbe19f6c2":"Roler サブマリーナー","59fafb5d86f774067a6f2084":"プロパンタンク (5L)","5a0448bc86f774736f14efa8":"保養所の閉鎖区域の鍵","5a1eaa87fcdbcb001865f75e":"Trijicon REAP-IR サーマルスコープ","5a29276886f77435ed1b117c":"動作するハードディスクドライブ","5a29284f86f77463ef3db363":"Toughbook 耐衝撃ノートパソコン","5a29357286f77409c705e025":"スライド式USBフラッシュメモリ","5a687e7886f7740c4a5133fb":"血液サンプル","5a7c4850e899ef00150be885":"6B47 Ratnik-BSh ヘルメット (オリーブドラブ)","5aa2b9aee5b5b00015693121":"RayBench ヒップスターリザーブ サングラス","5ab8e4ed86f7742d8e50c7fa":"MF-UNTAR ボディアーマー","5ab8e79e86f7742d8b372e78":"BNTI Gzhel-K ボディアーマー","5ac78a9b86f7741cca0bbd8d":"シグナルジャマー","5ae9a0dd86f7742e5f454a05":"Ghoshan積荷目録","5ae9a18586f7746e381e16a3":"OLI積荷目録","5ae9a1b886f77404c8537c62":"IDEA積荷目録","5ae9a25386f7746dd946e6d9":"OLI の貨物輸送経路資料","5b43237186f7742f3a4ab252":"薬品容器 #1","5b4391a586f7745321235ab2":"Wi-Fi カメラ","5b4c81a086f77417d26be63f":"薬品容器 #2","5bc9bc53d4351e00367fbcee":"ニワトリの置物","5c0126f40db834002a125382":"Red Rebel アイスピック","5c052f6886f7746b1e3db148":"軍用 COFDM 無線信号送信機","5c05308086f7746b2101e90b":"Virtex プログラマブルプロセッサ","5c1262a286f7743f8a69aab2":"5.45x39mm PPBS弾 Igolnik 弾薬パック（30発）","5c12688486f77426843c7d32":"パラコード","5c13cef886f774072e618e82":"トイレットペーパー","5d0375ff86f774186372f685":"ミリタリーケーブル","5d1b36a186f7742523398433":"金属製燃料タンク","5d1b376e86f774252519444e":"密造酒 \"フィアス ハッチリング\"","5d3ec50586f774183a607442":"暗号化メッセージ","5d6fc78386f77449d825f9dc":"ガンパウダー \"イーグル\"","5d6fc87386f77449db3db94e":"ガンパウダー \"ホーク\"","5e32f56fcb6d5863cc5e5ee4":"VOG-17 Khattabka グレネード","5e340dcdcb6d5863cc5e5efb":"VOG-25 Khattabka グレネード","5ed5166ad380ab312177c100":"\"オブドルボス\" カクテルの注射器","5efdaf6de6a30218ed211a48":"印のついた検眼鏡","5fc64ea372b0dd78d51159dc":"カルティストナイフ","60391b0fb847c71012789415":"TP-200 TNT火薬","60bf74184a63fc79b60c57f6":"Bomber ビーニー","619cbfeb6b8a1b37a54eebfa":"Bulbex ラチェットケーブルカッター","6217726288ed9f0845317459":"RSP-30 リアクティブシグナルカートリッジ (Green)","627e14b21713922ded6f2c15":"Accuracy International AXMC .338 LM ボルトアクション スナイパーライフル","62a0a16d0b9d3c46de5b6e97":"ミリタリーフラッシュドライブ","635a758bfefc88a93f021b8a":"ソルティドッグ ビーフソーセージ","637b60c3b7afa97bfc3d7001":"\"オブドルボス 2\" カクテルの注射器","6389c8c5dbfd5e4b95197e6b":"TerraGroup の \"ブルーフォルダー\"","638df4cc7b560b03794a18d2":"AG ギターピック","63927b29c115f907b14700b9":"サンプルの入った薬品容器","63a943cead5cc12f22161ff7":"会計士のメモ","64898602f09d032aa9399d56":"5.45x39mm 7N40弾 弾薬パック（30発）","648987d673c462723909a151":"9x19mm PBP 弾薬パック (50発)","64f69b4267e11a7c6206e010":"シェフの日記","657025ebc5d7d4cb4d078588":"5.45x39mm PPBS弾 Igolnik 弾薬パック（120発）","6570900858b315e8b70a8a98":"5.45x39mm 7N40弾　弾薬パック（120発）","657acb2ac900be5902191ac9":"地籍登記記録","6582bd252b50c61c565828e2":"ジャンワインのボトル","666073159916667083033cb9":"ボロボロの日記","669fac549b0ce3feae01a137":"化学サンプル","66a0e523e749756c920d02d0":"薬品容器","66a0f0926fee20fa70036da6":"血液サンプル","66b22630a6b4e5ec7c02cdb7":"精密工具の入ったケース","66dae7cbeb28f0f96809f325":"V40 ミニグレネード","67499adbeca8acb2d2061634":"Prapor への荷物","675a0288c3102563bd01c9c3":"Arena advertisement ポスター","675aaa003107dac10006332f":"地雷原マップ (Reserve)","675aaa8f7f3c962069072b27":"地雷原マップ (Lighthouse)","675aaa9a3107dac100063331":"地雷原マップ (Woods)","675aaab74bca0b001d02f356":"コードワード \"Voron\" のメモ","675aaae1dcf102478202c537":"コードワード \"Onyx\" のメモ","675aaae75a3ab8372d0b02a7":"コードワード \"Adaptation\" のメモ","675aaaf674a7619a5304c233":"コードワード \"Ark\" のメモ","675aab0d6b6addc02a08f097":"コードワード \"Heartbeat\" のメモ","675f80d4fe1b59cf490d3527":"改良された工具の入った箱","679b98e429acd1f2f60985a3":"不審な物質の入った容器","679b998180a165f7a40b4c2c":"虐殺のビデオテープ","679b9a1a4e4ed4b3b40ae5c2":"Knossos のシニアマネージャーの日記","679b9aa490622daf9708da73":"グループ #3 と記された VPX フラッシュストレージモジュール","67d0576f29f580ebc10efd08":"TheAKGuy AK-50 .50 BMG 対物ライフル","68e63a53371639e1e4004b6e":"ローカルネットワークハッキング装置","6a8c4c7999baf8bd5802f7fe":"Sudak-Tudak 海上修理キット"};
+// tarkov.dev のデータで、この鍵が「ここに書いたマップ以外」でも付いている扉は、ゲームのデータの仮置き（開かない扉）とみなして鍵を出さない。
+// Factory 非常口の鍵: Lighthouse 8・Streets 6・Ground Zero 2・Shoreline 1 か所にも付いているが、ほかの攻略サイトはどこも載せていない（11/29 調べ）
+const KEY_ONLY_ON = { "5448ba0b4bdc2d02308b456c": ["factory"] };
+const keyBogus = (id, mn) => !!KEY_ONLY_ON[id] && !KEY_ONLY_ON[id].includes(mn);
+// 日本語の画面で出すアイテム名（ゲームの日本語名）。日本語の画面でない・表に無いときは ""（呼ぶ側で英語名に戻す）
+const itemJa = id => LANG !== "ja" || !id ? "" : (KEY_TABLE[id] ? (KEY_TABLE[id][1] || KEY_TABLE[id][0]) : (ITEM_JA[id] || ""));
+// レイド前チェックの名前: 日本語の画面はゲームの日本語名（11/30〜。表に無ければ英語の正式名）、ほかの言語は略称
+const prepName = e => itemJa(e.id) || (LANG === "ja" ? e.name : (e.short || e.name));
 
 async function fetchData(){
   // 名前の言語: ja/en は英語表記(ゲーム表記)、zh/ru はその言語のゲーム内表記（tarkov.dev の翻訳。無いものは英語）
@@ -1954,7 +2005,7 @@ async function fetchData(){
   const has = (o,k) => k != null && o[k] != null && o[k] !== "";
   const tEN = k => has(en,k) ? en[k] : k;            // 英語(ゲーム表記)
   const tJA = k => has(ja,k) ? ja[k] : tEN(k);       // 日本語 → 英語 → キー
-  // アイテム(鍵/タスクアイテム)解決。名前は英語(ゲーム表記)のまま。
+  // アイテム(鍵/タスクアイテム)解決。データの名前は英語(ゲーム表記)のまま（日本語の画面は表示のときに itemJa で日本語名へ。11/30〜）。
   const itemName  = id => has(ien, id + " Name") ? ien[id + " Name"] : (DL && has(ja, id + " Name") ? ja[id + " Name"] : (has(en, id + " Name") ? en[id + " Name"] : id));
   const itemShort = id => has(ien, id + " ShortName") ? ien[id + " ShortName"] : itemName(id);
   const mkItem = id => ({ id, name: itemName(id), short: itemShort(id) });
@@ -2008,7 +2059,7 @@ async function fetchData(){
         outline: Array.isArray(h.outline) ? h.outline : null,
       })),
       locks: (mp.locks || []).filter(l => l && l.position).map(l => ({
-        lockType: l.lockType || "", needsPower: !!l.needsPower, position: l.position,
+        lockType: l.lockType || "", needsPower: !!l.needsPower, position: l.position, key: l.key || "",
       })),
       switches: (mp.switches || []).filter(s => s && s.position).map(s => ({
         id: s.id || "",
@@ -2158,7 +2209,12 @@ async function fetchData(){
     }
     if(chapters.length) story = { chapters, taskReqs };
   }
-  return { maps, tasks, story, mapNames: DL ? mapNames : null };
+  // 鍵の名前（表示の言語）: 扉の場所がある鍵と、鍵の表（KEY_TABLE）の鍵。{ id: [名前, 略称] }（11/29〜 鍵の場所）
+  const keyNames = {};
+  const addKN = id => { if(id && !keyNames[id] && (has(ien, id + " Name") || has(en, id + " Name"))) keyNames[id] = [itemName(id), itemShort(id)]; };
+  for(const m of maps) for(const l of m.locks) addKN(l.key);
+  for(const id in KEY_TABLE) addKN(id);
+  return { maps, tasks, story, mapNames: DL ? mapNames : null, keyNames };
 }
 // 同梱スナップショット(オフライン用)。PvP/Seasonal は data-snapshot.js、PvE は必要になったときだけ data-snapshot-pve.js を読む
 function loadSnapshot(){
@@ -2794,7 +2850,8 @@ const TIP_OPT = { direction:"top", offset:[0, -10], opacity:0.95 };   // ピン�
 function iconQuest(color, label, opt){
   opt = opt || {};
   const badge = opt.floorTag ? `<span class="xfloor">${opt.floorTag}</span>` : "";
-  return L.divIcon({ className:"", html:`<div class="qmark" style="width:17px;height:17px;background:${color};${opt.dim ? "opacity:.55;" : ""}">${label||""}${badge}</div>`,
+  const kb = opt.key && label !== "🔑" ? `<span class="kbadge">🔑</span>` : "";   // 選んだ鍵の扉（番号が付いたときは 🔑 を小さく添える）
+  return L.divIcon({ className:"", html:`<div class="qmark${opt.key ? " kmark" : ""}" style="width:17px;height:17px;background:${color};${opt.dim ? "opacity:.55;" : ""}">${label||""}${badge}${kb}</div>`,
     iconSize:[17,17], iconAnchor:[8.5,8.5] });
 }
 // 巡回ルートの別の階の印の吹き出しから、その階に切り替える
@@ -2938,11 +2995,16 @@ function renderMarkers(){
       }
     }
   }
+  // 選んだ鍵の扉（11/29〜）。「施錠ドア」の印とは二重に描かない（印と吹き出しは下のタスク目標の所で作る）
+  const keyHere = [];
+  for(const id of keySel){ const k = KEYIDX.get(id); if(k) for(const x of k.locks) if(x.mn === curMap) keyHere.push({ k, l:x.l }); }
+  const keyLockSet = new Set(keyHere.map(x => x.l));
   if(opts.lock){
     for(const l of (LOCKS[curMap]||[])){
-      if(!onFloor(l.position)) continue;
-      L.marker(gpos(l.position), { icon:iconMini("#c9a227", T("lockGlyph")) })
-        .bindPopup(T("lockPopup", l.lockType||"?", l.needsPower)).addTo(extractLayer);
+      if(!onFloor(l.position) || keyLockSet.has(l)) continue;
+      const k = (l.key && !keyBogus(l.key, curMap)) ? KEYIDX.get(l.key) : null;
+      L.marker(gpos(l.position), { icon:iconMini("#c9a227", T("lockGlyph"), k ? k.name : "") })
+        .bindPopup(lockPopupHtml(l)).addTo(extractLayer);
     }
   }
   if(opts.switch){
@@ -3010,6 +3072,14 @@ function renderMarkers(){
       noCoordLines.push(`<div>• <span style="color:${color}">[${label}] ${t.name}:</span> ${line}</div>`);
     }
   });
+  // 選んだ鍵の扉: 回る順の番号にも入れる。別の階の扉は（巡回ルートのオン・オフに関係なく）薄く・階の札つきで出す
+  for(const { k, l } of keyHere){
+    let fi = -1;
+    if(!onFloor(l.position)) fi = floorIndexOf(l.position.y, md.floors, l.position);
+    const fName = fi >= 0 ? floorDisp(md.floors[fi].jp) : "";
+    questPts.push({ ll:spreadPos(gpos(l.position), seen), color:KEY_COL, label:"🔑", key:true, fi, floorTag: fi >= 0 ? floorShort(md.floors[fi].jp) : null,
+      tip:`🔑 ${escH(k.name)}` + (fName ? ` (${escH(fName)})` : ""), popup:keyPinPopup(k, l, fi, fName) });
+  }
 
   if(opts.route && questPts.length >= 2){
     // 最近傍法でルート順に並べる（始点＝マップ中心に最も近い点）
@@ -3025,13 +3095,13 @@ function renderMarkers(){
     }
     L.polyline(ordered.map(p => p.ll), { color:"#c7b083", weight:2, opacity:0.8, dashArray:"6 4" }).addTo(markerLayer);
     ordered.forEach((p, i) => {
-      L.marker(p.ll, { icon:iconQuest(p.color, String(i + 1), { dim: p.fi >= 0, floorTag: p.floorTag }), zIndexOffset: p.fi >= 0 ? -100 : 0 })
+      L.marker(p.ll, { icon:iconQuest(p.color, String(i + 1), { dim: p.fi >= 0, floorTag: p.floorTag, key: p.key }), zIndexOffset: p.fi >= 0 ? -100 : 0 })
         .bindPopup(`<b>${T("routeLabel")} ${i+1}</b><br>` + p.popup).bindTooltip(p.tip, TIP_OPT).addTo(markerLayer);
     });
-    routeSteps = ordered.map((p, i) => ({ n: i + 1, label: p.label, color: p.color, floor: p.floorTag }));
+    routeSteps = ordered.map((p, i) => ({ n: i + 1, label: p.label, color: p.color, floor: p.floorTag, key: !!p.key }));
   }else{
     for(const p of questPts){
-      L.marker(p.ll, { icon:iconQuest(p.color, p.label, { dim: p.fi >= 0, floorTag: p.floorTag }), zIndexOffset: p.fi >= 0 ? -100 : 0 })
+      L.marker(p.ll, { icon:iconQuest(p.color, p.label, { dim: p.fi >= 0, floorTag: p.floorTag, key: p.key }), zIndexOffset: p.fi >= 0 ? -100 : 0 })
         .bindPopup(p.popup).bindTooltip(p.tip, TIP_OPT).addTo(markerLayer);
     }
     routeSteps = [];
@@ -3059,6 +3129,12 @@ function renderLegend(){
   if(!rows.length){
     rows.push(`<div class="li muted">${T("noQuestSelected")}</div>`);
     rows.push(`<button type="button" id="legpick" class="primary narrow-only legpick">${T("pkReopenBtn")}</button>`);   // スマホ: メニューを開いてタスク一覧へ
+  }
+  // 選んだ鍵（11/29〜）。このマップに扉が無い鍵は、そう書く
+  for(const id of keySel){
+    const k = KEYIDX.get(id); if(!k) continue;
+    const here = k.locks.some(x => x.mn === curMap);
+    rows.push(`<div class="li"><span class="ksq"></span>🔑 ${escH(k.name)}${here ? "" : ` <span class="muted">(${escH(T("keyNotOnMap"))})</span>`}</div>`);
   }
 
   const active = [];
@@ -3125,7 +3201,7 @@ function renderRouteList(){
   if(!el) return;
   if(!opts.route){ el.innerHTML = ""; return; }
   el.innerHTML = routeSteps.length
-    ? routeSteps.map(s => `<span class="rstep"><span class="rnum" style="background:${s.color}">${s.n}</span>${s.label}${s.floor ? ` <span class="rfl">${escH(s.floor)}</span>` : ""}</span>`).join(`<span class="rarr">→</span>`)
+    ? routeSteps.map(s => `<span class="rstep"><span class="rnum${s.key ? " k" : ""}" style="background:${s.color}">${s.n}</span>${s.label}${s.floor ? ` <span class="rfl">${escH(s.floor)}</span>` : ""}</span>`).join(`<span class="rarr">→</span>`)
     : `<span class="muted">${escH(T("routeNeed2"))}</span>`;
 }
 
@@ -3139,6 +3215,7 @@ function b64urlDec(s){
 }
 function buildShare(){
   const payload = { v:1, g:MODE, m:curMap, l:plvl, s:[...selected], d:[...done], p:customPins, x:exits };
+  if(keySel.length) payload.k = keySel.slice();   // 選んだ鍵（11/29〜）
   return b64urlEnc(JSON.stringify(payload));
 }
 function applyShare(code){
@@ -3155,6 +3232,7 @@ function applyShare(code){
   if(p.l){ plvl = p.l; try{ localStorage.setItem(LEVEL_KEY, String(plvl)); }catch(e){} }
   if(p.p && typeof p.p === "object"){ customPins = p.p; savePins(); }
   if(p.x && typeof p.x === "object"){ exits = { fac: p.x.fac === "scav" ? "scav" : "pmc", picks: p.x.picks || {} }; saveExits(); }
+  if(Array.isArray(p.k)){ keySel = p.k.filter(x => typeof x === "string" && /^[0-9a-f]{24}$/.test(x)); saveKeySel(); }
   if(p.m && MAPBY[p.m]){ curMap = p.m; try{ localStorage.setItem(MAP_KEY, curMap); }catch(e){} }
 }
 async function shareCreate(){
@@ -3587,7 +3665,7 @@ function renderPrep(){
         rows.push({ id, text, item, maps:x.maps });
       };
       for(const c of conds){
-        for(const it of (c.items || [])) addCheck("x:" + it.id, it.name, it.id);
+        for(const it of (c.items || [])) addCheck("x:" + it.id, itemJa(it.id) || it.name, it.id);
         if(c.k === "pay" && c.money) addCheck("x:" + c.money.id, moneyStr(c.money), c.money.id);
         if(c.noArmor) addCheck("x:noarmor", "🚫 " + T("condNoArmorRow"));
         if(c.k === "nobag") addCheck("x:nobag", "🚫 " + T("condNoBagRow"));
@@ -3608,7 +3686,7 @@ function renderPrep(){
           const id = "x:" + it.id;
           if(!exitc.has(id)) exitc.set(id, { id, maps:new Set() });
           const x = exitc.get(id); x.maps.add(m);
-          rows.push({ id, text:it.name, item:it.id, maps:x.maps });
+          rows.push({ id, text:itemJa(it.id) || it.name, item:it.id, maps:x.maps });
         }
         if(c.t && !(c.items || []).length) rows.push({ info:true, glyph:COND_GLYPH[c.k], text:condText(c) });
       }
@@ -3645,7 +3723,7 @@ function renderPrep(){
           const c = chk(e);
           s += `<label class="pitem${c ? " done" : ""}">` +
                `<input type="checkbox" data-item="${e.id}" ${c ? "checked" : ""}>` +
-               icon + `<span class="nm" title="${escH(e.from.join(" / "))}">${escH(e.short || e.name)}${cnt}</span>${fir}${mp}</label>`;
+               icon + `<span class="nm" title="${escH(e.from.join(" / "))}">${escH(prepName(e))}${cnt}</span>${fir}${mp}${keyBtnHtml(e.id)}</label>`;
         }
         return s + `</div>`;
       };
@@ -3663,7 +3741,7 @@ function renderPrep(){
           if(r.info){ html += `<div class="gsub">${r.glyph} ${escH(r.text)}</div>`; continue; }
           const c = chk(r);
           const icon = (r.item && opts.icons) ? `<img src="${ITEM_ICON(r.item)}" alt="" onerror="this.style.visibility='hidden'">` : "";
-          html += `<label class="pitem${c ? " done" : ""}"><input type="checkbox" data-item="${escH(r.id)}" ${c ? "checked" : ""}>${icon}<span class="nm" title="${escH(r.text)}">${escH(r.text)}</span></label>`;
+          html += `<label class="pitem${c ? " done" : ""}"><input type="checkbox" data-item="${escH(r.id)}" ${c ? "checked" : ""}>${icon}<span class="nm" title="${escH(r.text)}">${escH(r.text)}</span>${r.item ? keyBtnHtml(r.item) : ""}</label>`;
         }
         html += `</div>`;
       }
@@ -3678,6 +3756,8 @@ function renderPrep(){
   if(rst) rst.onclick = () => { if(prepAll) checks = {}; else delete checks[mn]; saveChecks(checks); renderPrep(); };
   const pm = document.getElementById("prepmode");
   if(pm) pm.onclick = () => { prepAll = !prepAll; if(prepAll) track("use/prep-all-maps"); prepOpen = true; renderPrep(); };
+  // 鍵の横の 🔑: その鍵の扉を地図に出す（チェックは切り替えない）
+  box.querySelectorAll(".kshow").forEach(b => b.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); keyAdd(b.dataset.key, "prep"); });
   const byId = new Map(); for(const m of [keys, bring, collect, gear, exitc]) for(const e of m.values()) byId.set(e.id, e);
   box.querySelectorAll('input[data-item]').forEach(inp => {
     inp.onchange = () => {
@@ -3691,6 +3771,169 @@ function renderPrep(){
     };
   });
 }
+
+/* ---------- 鍵の場所（11/29〜）: 鍵を選ぶと、その鍵で開く扉に 🔑 の印を付ける ----------
+   ・探す: 表示中の言語の名前・英語名・日本語名・略称・読み仮名（KEY_TABLE）。ひらがな/カタカナ・全角/半角は区別しない。スペースで区切ると全部を含むもの
+   ・名前の見せ方: 日本語の画面は日本語名（ゲームの日本語版）、英語の画面は英語名、ほかの言語はその言語の名前（tarkov.dev の翻訳）
+   ・選べる数に制限なし。選んだ鍵はこのブラウザに保存（モードに関係なく 1 つ）。扉の印は回る順の番号にも入る
+   ・場所: tarkov.dev の maps の locks（PvP・PvE とも）。KEY_ONLY_ON の仮置きの扉は除く */
+const KEYSEL_KEY = "eft_qm_keys_v1";
+const KEY_COL = "#ffe27a";
+let keySel = (() => { try{ const a = JSON.parse(localStorage.getItem(KEYSEL_KEY)); return Array.isArray(a) ? a.filter(x => typeof x === "string" && /^[0-9a-f]{24}$/.test(x)) : []; }catch(e){ return []; } })();
+function saveKeySel(){ try{ localStorage.setItem(KEYSEL_KEY, JSON.stringify(keySel)); }catch(e){} }
+let KEYIDX = new Map();   // id -> { id, name, en, hay[], locks:[{mn, l}], other:[ツールに無いマップ名], tasks:Set(タスク名) }
+let keyQuery = "";
+const keyNorm = s => String(s || "").normalize("NFKC").toLowerCase()
+  .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60))
+  .replace(/[―‐‑–—−]/g, "ー").replace(/\s+/g, "");
+const keyMapName = mn => mn.split("-").map(w => w ? w[0].toUpperCase() + w.slice(1) : w).join(" ");
+function buildKeyIndex(data){
+  KEYIDX = new Map();
+  const kn = (data && data.keyNames) || {};
+  const get = id => {
+    let k = KEYIDX.get(id); if(k) return k;
+    const t = KEY_TABLE[id] || [], live = kn[id] || [];
+    const en = t[0] || (DL ? "" : live[0]) || live[0] || id;
+    const name = LANG === "ja" ? (t[1] || live[0] || en) : (live[0] || en);
+    const hay = [name, en, t[1], live[0], live[1], t[3], ...(t[2] ? t[2].split("|") : [])].filter(Boolean).map(keyNorm);
+    k = { id, name, en, hay:[...new Set(hay)], locks:[], other:[], tasks:new Set() };
+    KEYIDX.set(id, k); return k;
+  };
+  for(const id in KEY_TABLE) get(id);
+  for(const m of ((data && data.maps) || [])){
+    if(MAP_ALIAS[m.normalizedName]) continue;   // 夜の Factory などの別版（座標は正規名の側と同じ）
+    const mn = canonMap(m.normalizedName);
+    for(const l of (m.locks || [])){
+      if(!l.key || keyBogus(l.key, mn)) continue;
+      const k = get(l.key);
+      if(MAPBY[mn]) k.locks.push({ mn, l });
+      else{ const nm = keyMapName(mn); if(!k.other.includes(nm)) k.other.push(nm); }
+    }
+  }
+  for(const t of TASKS) for(const mn in (t.keysByMap || {})) for(const it of t.keysByMap[mn]){ const k = KEYIDX.get(it.id); if(k) k.tasks.add(t.name); }
+}
+const keyHasLoc = id => { const k = KEYIDX.get(id); return !!(k && k.locks.length); };
+// [[マップ, 扉の数]]（ツールのマップの並び順）
+function keyMapCounts(k){
+  const c = new Map(); for(const x of k.locks) c.set(x.mn, (c.get(x.mn) || 0) + 1);
+  const ord = mn => MAPS.findIndex(m => m.n === mn);
+  return [...c].sort((a, b) => ord(a[0]) - ord(b[0]));
+}
+function keyWhere(k){
+  if(k.locks.length) return keyMapCounts(k).map(([mn, n]) => `${mapDisp(MAPBY[mn])} ${T("keyCount", n)}`).join("・");
+  return k.other.length ? T("keyOtherMap", k.other.join(", ")) : T("keyNoLoc");
+}
+const keyWiki = k => LANG === "ja" ? "https://wikiwiki.jp/eft/" + encodeURIComponent(k.en) : "https://escapefromtarkov.fandom.com/wiki/" + encodeURIComponent(k.en.replace(/ /g, "_"));
+const lockKindTxt = t => T({ door:"lockKindDoor", trunk:"lockKindTrunk", container:"lockKindContainer" }[t] || "lockKindOther");
+// 探す: スペースで区切った言葉を全部含む鍵。並び: 今のマップに扉がある → ほかのマップにある → 場所なし、前方一致、名前の短い順
+function keySearch(q){
+  const terms = String(q || "").split(/\s+/).map(keyNorm).filter(Boolean);
+  if(!terms.length) return [];
+  const out = [];
+  for(const k of KEYIDX.values()){
+    if(!terms.every(t => k.hay.some(h => h.includes(t)))) continue;
+    const lv = k.locks.some(x => x.mn === curMap) ? 0 : (k.locks.length ? 1 : 2);
+    out.push([lv * 1000 + (k.hay.some(h => h.startsWith(terms[0])) ? 0 : 100) + Math.min(keyNorm(k.name).length, 99), k]);
+  }
+  return out.sort((a, b) => a[0] - b[0]).map(x => x[1]);
+}
+function renderKeys(){
+  const res = document.getElementById("keyres"), chosen = document.getElementById("keychosen");
+  if(!res || !chosen) return;
+  keySel = keySel.filter(id => !KEYIDX.size || KEYIDX.has(id));
+  if(keyQuery.trim()){
+    const hits = keySearch(keyQuery);
+    if(!hits.length){
+      res.innerHTML = `<div class="muted kempty">${escH(T("keyNoHit"))}</div>`;
+      if(keyNorm(keyQuery).length >= 2) trackOnce("use/key-nohit");
+    }else{
+      res.innerHTML = hits.slice(0, 8).map(k => {
+        const on = keySel.includes(k.id), ok = k.locks.length > 0;
+        return `<div class="krow${on ? " on" : ""}${ok ? "" : " noloc"}">` +
+          (ok ? `<button type="button" class="kadd" data-key="${k.id}">${on ? "✓" : "🔑"} ${escH(k.name)}</button>` : `<span class="kname">${escH(k.name)}</span>`) +
+          `<span class="kwhere">${escH(keyWhere(k))}${ok ? "" : ` · <a href="${keyWiki(k)}" target="_blank" rel="noopener" class="kwiki">Wiki ↗</a>`}</span></div>`;
+      }).join("") + (hits.length > 8 ? `<div class="muted kmore">${escH(T("keyMore", hits.length - 8))}</div>` : "");
+    }
+  }else res.innerHTML = "";
+  const sel = keySel.map(id => KEYIDX.get(id)).filter(Boolean);
+  chosen.innerHTML = !sel.length ? `<div class="muted">${escH(T("keyHint"))}</div>` :
+    sel.map(k => `<div class="kchip"><span class="kcn">🔑 ${escH(k.name)}</span>` +
+      keyMapCounts(k).map(([mn, n]) => `<button type="button" class="kmap${mn === curMap ? " cur" : ""}" data-key="${k.id}" data-map="${mn}">${escH(mapDisp(MAPBY[mn]))}${n > 1 ? " ×" + n : ""}</button>`).join("") +
+      `<button type="button" class="kdel" data-key="${k.id}" title="${escH(T("keyRemove"))}" aria-label="${escH(T("keyRemove"))}">✕</button></div>`).join("") +
+    (sel.length >= 2 ? `<button type="button" id="keyclear" class="kclear">${escH(T("keyClearAll"))}</button>` : "");
+  res.querySelectorAll(".kadd").forEach(b => b.onclick = () => keySel.includes(b.dataset.key) ? focusKey(b.dataset.key) : keyAdd(b.dataset.key, "search"));
+  res.querySelectorAll(".kwiki").forEach(a => a.onclick = () => trackOnce("use/key-wiki"));
+  chosen.querySelectorAll(".kmap").forEach(b => b.onclick = () => focusKey(b.dataset.key, b.dataset.map));
+  chosen.querySelectorAll(".kdel").forEach(b => b.onclick = () => keyRemove(b.dataset.key));
+  const kc = document.getElementById("keyclear");
+  if(kc) kc.onclick = () => { keySel = []; saveKeySel(); if(map) map.closePopup(); renderKeys(); renderMarkers(); renderLegend(); };
+}
+function keyAdd(id, from){
+  if(!keyHasLoc(id)) return;
+  track("use/key-select"); if(from && from !== "search") track("use/key-from-" + from);
+  if(!keySel.includes(id)){ keySel.push(id); saveKeySel(); }
+  renderKeys();
+  return focusKey(id);
+}
+function keyRemove(id){
+  keySel = keySel.filter(x => x !== id); saveKeySel();
+  if(map) map.closePopup();
+  renderKeys(); renderMarkers(); renderLegend();
+}
+// その鍵の扉へ: 今のマップに扉があればそのまま、無ければ（mn の指定 →）扉のある最初のマップへ。扉の多い階に切り替えて、扉が見える範囲へ寄せる
+async function focusKey(id, mn){
+  const k = KEYIDX.get(id); if(!k || !k.locks.length) return;
+  document.getElementById("app").classList.remove("sb-open");   // 狭い画面ではメニューを閉じて地図を見せる
+  const maps = keyMapCounts(k).map(x => x[0]);
+  const target = (mn && maps.includes(mn)) ? mn : (maps.includes(curMap) ? curMap : maps[0]);
+  if(target !== curMap || !map){
+    const moved = target !== curMap;
+    curMap = target; try{ localStorage.setItem(MAP_KEY, curMap); }catch(e){}
+    await loadMap(); renderTabs(); if(opts.mapFilter === "__cur__") renderQuestList();
+    if(moved) toast(T("keyMapSwitched", mapDisp(MAPBY[curMap])));
+  }
+  const md = MAPBY[curMap];
+  const ls = k.locks.filter(x => x.mn === curMap).map(x => x.l);
+  let switched = false;
+  if(md.floors){
+    const fc = md.floors.map(() => 0);
+    for(const l of ls){ const fi = floorIndexOf(l.position.y, md.floors, l.position); if(fi >= 0) fc[fi]++; }
+    let best = curFloor == null ? 0 : curFloor;
+    fc.forEach((c, i) => { if(c > (fc[best] || 0)) best = i; });
+    if(best !== curFloor){ showFloor(md, best); switched = true; }
+  }
+  if(!switched) renderMarkers();
+  renderKeys(); renderLegend();
+  const onF = pos => !md.floors || curFloor == null || floorIndexOf(pos.y, md.floors, pos) === curFloor;
+  const pts = ls.filter(l => onF(l.position)).map(l => gpos(l.position));
+  if(!pts.length || !map) return;
+  const maxZ = map.getBoundsZoom(toBounds(md.b)) + 2.5;
+  map.fitBounds(L.latLngBounds(pts), { padding:[90, 90], maxZoom:maxZ, animate:true });
+  const ring = L.layerGroup().addTo(map);
+  pts.forEach(ll => L.circleMarker(ll, { radius:20, color:KEY_COL, weight:2, fill:false, opacity:.95 }).addTo(ring));
+  const mapRef = map;
+  setTimeout(() => { if(map === mapRef) map.removeLayer(ring); }, 1800);
+}
+// 選んだ鍵の扉の印の吹き出し
+function keyPinPopup(k, l, fi, fName){
+  const tasks = [...k.tasks];
+  return `<b>🔑 ${escH(k.name)}</b>` + (fName ? ` <span class="muted">(${escH(fName)})</span>` : "") +
+    `<br><span style="color:#555">${escH(lockKindTxt(l.lockType))}${l.needsPower ? " ・ " + escH(T("needsPower")) : ""}</span>` +
+    (k.locks.length > 1 ? `<br><span style="color:#555">${escH(keyWhere(k))}</span>` : "") +
+    (tasks.length ? `<br>${escH(T("keyTasks"))}: ${tasks.slice(0, 4).map(escH).join(" / ")}${tasks.length > 4 ? " …" : ""}` : "") +
+    `<br><a href="${keyWiki(k)}" target="_blank" rel="noopener">Wiki ↗</a>` +
+    (fi >= 0 ? `<div><button onclick="gotoFloor(${fi})" style="margin-top:6px">${escH(T("routeFloorGo", fName))}</button></div>` : "") +
+    `<div><button type="button" onclick="keyRemove('${k.id}')" style="margin-top:6px">${escH(T("keyRemoveBtn"))}</button></div>`;
+}
+// 「施錠ドア」の印の吹き出し: 開ける鍵の名前と、その鍵を選ぶボタン
+function lockPopupHtml(l){
+  const k = (l.key && !keyBogus(l.key, curMap)) ? KEYIDX.get(l.key) : null;
+  return T("lockPopup", escH(lockKindTxt(l.lockType)), l.needsPower) +
+    `<br>${escH(T("keyLabel"))}: ${k ? `<b>${escH(k.name)}</b>` : escH(T("keyUnknown"))}` +
+    (k && k.locks.length ? `<div><button type="button" onclick="keyAdd('${k.id}','lock')" style="margin-top:6px">${escH(T("keyChoose"))}</button></div>` : "");
+}
+// レイド前チェックの鍵の横の 🔑 ボタン（扉の場所がある鍵だけ）
+const keyBtnHtml = id => keyHasLoc(id) ? `<button type="button" class="kshow" data-key="${id}" title="${escH(T("keyShowTip"))}" aria-label="${escH(T("keyShowTip"))}">🔑</button>` : "";
 
 /* ---------- レイドタイマー ---------- */
 let raidTimerIv = null;
@@ -3959,6 +4202,8 @@ function applyData(data){
   msel.value = opts.mapFilter || "";
 
   buildChain();
+  buildKeyIndex(data);   // 鍵の場所（タスクの「この鍵を使う」も使うので TASKS のあと）
+  renderKeys();
   renderTabs();
   renderQuestList();
   renderProgress();
@@ -4024,7 +4269,7 @@ async function init(){
   if(hm){
     try{
       if(applyShare(hm[1]) === "switch") return;   // 別モードのコード: リロード後に読み込まれる
-      renderTabs(); renderQuestList(); renderProgress(); updateSelInfo();
+      renderTabs(); renderQuestList(); renderProgress(); updateSelInfo(); renderKeys();
     }catch(e){ console.warn("共有コード読み込み失敗", e); }
   }
 
@@ -4060,6 +4305,19 @@ async function init(){
       }
     }else toast(T("taskLinkMissing"));
   }
+  // 鍵のリンク（#key=id または id,id…）から来た場合: その鍵を選んで、扉のあるマップ・階を表示（11/29〜）
+  const kl = (location.hash || "").match(/[#&]key=([0-9a-f,]+)/);
+  if(kl){
+    try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+    const ids = kl[1].split(",").filter(keyHasLoc);
+    if(ids.length){
+      track("use/key-link");
+      document.getElementById("guide").classList.add("hidden");   // 今回だけ説明を出さずに地図を見せる
+      for(const id of ids) if(!keySel.includes(id)) keySel.push(id);
+      saveKeySel(); renderKeys();
+      await focusKey(ids[0]);
+    }
+  }
 }
 
 function setDataInfo(ts, stale){
@@ -4080,6 +4338,13 @@ document.getElementById("refresh").onclick = async () => {
   }finally{ showOverlay(false); }
 };
 document.getElementById("search").oninput = () => renderQuestList();
+// 鍵の場所: 打っている途中（変換前のひらがな）でも候補を出す。Enter で一番上の鍵を選ぶ（変換の確定の Enter は除く）
+document.getElementById("keyq").addEventListener("input", e => { keyQuery = e.target.value; if(keyQuery.trim()) trackOnce("use/key-search"); renderKeys(); });
+document.getElementById("keyq").addEventListener("keydown", e => {
+  if(e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
+  const k = keySearch(keyQuery).find(x => x.locks.length);
+  if(k){ e.preventDefault(); keyAdd(k.id, "search"); }
+});
 document.getElementById("traderSel").onchange = (e) => { opts.trader = e.target.value; saveOpts(); renderQuestList(); };
 document.getElementById("mapSel").onchange = (e) => { opts.mapFilter = e.target.value; saveOpts(); renderQuestList(); renderPrep(); };
 document.getElementById("selnone").onclick = () => {
@@ -4132,6 +4397,7 @@ document.getElementById("helpdlg").addEventListener("click", e => { if(e.target.
 /* 新しくなったこと: 公開した変更の短いお知らせ（新しい順）。公開のたびに先頭へ足す（d = 公開した日、k = 文言のキー）。
    only = その言語の画面だけに出す。前に見たとき（初めてなら前回開いたとき）より新しいものがあると ✨ に赤い印が付く */
 const NEWS = [
+  { d:"2026-11-30", k:"news1130" },
   { d:"2026-11-29", k:"news1129" },
   { d:"2026-11-21", k:"news1121" },
   { d:"2026-11-18", k:"news1117b" },

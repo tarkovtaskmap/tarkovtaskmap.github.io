@@ -3,9 +3,10 @@
 //   1. patch-check.mjs   … tarkov.dev の最新データと、手で持っている表・同梱データを比べる（直す必要があれば、ここで止まる）
 //   2. gen-changes.mjs   … 公開中の同梱データと比べて「変わったタスク」を tools/changes.json に書く（変化が無ければ書かない）
 //   3. gen-snapshot.mjs  … 同梱データ（データが取れないときの予備）を新しくする
-//   4. gen-tasks.mjs     … タスクのページ・マップ別・納品アイテム・変わったタスク・サイトマップを作り直す
-//   5. gen-en.mjs        … 言語別の入口ページを作り直す
-//   6. checks/run-all.mjs … 全部の確認テスト（手元だけにある。数分かかる）
+//   4. gen-keys.mjs      … 鍵の名前（英語・日本語）と読み仮名の表（index.html の KEY_TABLE）と、アイテムの日本語名の表（ITEM_JA）を作り直す。増えた鍵の読みを一覧で出す（11/29〜 鍵の場所）
+//   5. gen-tasks.mjs     … タスクのページ・マップ別・納品アイテム・変わったタスク・サイトマップを作り直す
+//   6. gen-en.mjs        … 言語別の入口ページを作り直す
+//   7. checks/run-all.mjs … 全部の確認テスト（手元だけにある。数分かかる）
 import { spawnSync } from "child_process"; import fs from "fs"; import path from "path";
 import { root } from "./fetch-lib.mjs";
 
@@ -31,16 +32,22 @@ if(must && !force){
 }
 step(2, "変わったタスクを調べる", "tools/gen-changes.mjs", label ? ["--label", label] : []);
 step(3, "同梱データを新しくする", "tools/gen-snapshot.mjs");
-step(4, "タスクのページを作り直す", "tools/gen-tasks.mjs");
-step(5, "言語別の入口ページを作り直す", "tools/gen-en.mjs");
+// 鍵の表: 読み仮名の道具（checks の kuromoji）が無くても先へ進む（表は前のまま。新しい鍵も英語名では探せる）
+const gk = spawnSync(process.execPath, [path.join(root, "tools/gen-keys.mjs")], { cwd: root, encoding: "utf8", maxBuffer: 64 << 20 });
+console.log("\n==================== 4. 鍵の表（名前・読み仮名）とアイテムの日本語名の表を作り直す");
+process.stdout.write(gk.stdout || ""); if(gk.status !== 0) console.log("★ 鍵の表を作り直せませんでした（前の表のまま進めます）。\n" + (gk.stderr || "").slice(0, 400));
+const keyNews = /## (増えた|変わった)鍵/.test(gk.stdout || "");
+step(5, "タスクのページを作り直す", "tools/gen-tasks.mjs");
+step(6, "言語別の入口ページを作り直す", "tools/gen-en.mjs");
 const runAll = path.join(root, "checks", "run-all.mjs");
 if(noTests) console.log("\n（--no-tests なので確認テストは飛ばしました）");
-else if(fs.existsSync(runAll)) step(6, "全部の確認テスト（数分かかります）", "checks/run-all.mjs");
+else if(fs.existsSync(runAll)) step(7, "全部の確認テスト（数分かかります）", "checks/run-all.mjs");
 else console.log("\n（checks/ が無いので確認テストは飛ばしました）");
 
 const chg = fs.existsSync(path.join(root, "tools", "changes.json")) ? JSON.parse(fs.readFileSync(path.join(root, "tools", "changes.json"), "utf8")) : null;
 console.log(`\n==================== できました（${Math.round((Date.now() - t0) / 1000)} 秒）。まだ公開していません`);
 if(chg) console.log(`変わったタスク: 新 ${chg.added.length}・変更 ${chg.changed.length}・削除 ${chg.removed.length}（${chg.label || "ラベルなし"}）→ /ja/tasks/changes/ と /tasks/changes/`);
+if(keyNews) console.log("鍵の表: 増えた・変わった鍵の読み仮名を、上の 4. の一覧で確かめる（外れていたら tools/key-yomi.json の fix に足して gen-keys.mjs をもう一度）");
 console.log(`公開の前にすること:
   - 必要ならツールの「お知らせ」（NEWS）を 10 言語で足す（日付は公開の日。足したら gen-en.mjs をもう一度）
   - 「公開」と言われたら: git add -A index.html lang-*.js en de es pt pl ru tr ko zh sitemap.xml tasks ja data-snapshot.js data-snapshot-pve.js tools
