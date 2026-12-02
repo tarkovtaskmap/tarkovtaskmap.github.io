@@ -4,6 +4,7 @@
 //   2. gen-changes.mjs   … 公開中の同梱データと比べて「変わったタスク」を tools/changes.json に書く（変化が無ければ書かない）
 //   3. gen-snapshot.mjs  … 同梱データ（データが取れないときの予備）を新しくする
 //   4. gen-keys.mjs      … 鍵の名前（英語・日本語）と読み仮名の表（index.html の KEY_TABLE）と、アイテムの日本語名の表（ITEM_JA）を作り直す。増えた鍵の読みを一覧で出す（11/29〜 鍵の場所）
+//  4b. gen-story-pins.mjs … ストーリーの目標の場所の表（STORY_PINS）を作り直す。マップが増えたとき（Icebreaker など）もここで入る（12/1〜）
 //   5. gen-tasks.mjs     … タスクのページ・マップ別・納品アイテム・変わったタスク・サイトマップを作り直す
 //   6. gen-en.mjs        … 言語別の入口ページを作り直す
 //   7. checks/run-all.mjs … 全部の確認テスト（手元だけにある。数分かかる）
@@ -37,6 +38,10 @@ const gk = spawnSync(process.execPath, [path.join(root, "tools/gen-keys.mjs")], 
 console.log("\n==================== 4. 鍵の表（名前・読み仮名）とアイテムの日本語名の表を作り直す");
 process.stdout.write(gk.stdout || ""); if(gk.status !== 0) console.log("★ 鍵の表を作り直せませんでした（前の表のまま進めます）。\n" + (gk.stderr || "").slice(0, 400));
 const keyNews = /## (増えた|変わった)鍵/.test(gk.stdout || "");
+// ストーリーの場所の表: 同梱データの章・目標と合っているかも確かめる（合わなければ表は前のまま。12/1〜）
+const gs = spawnSync(process.execPath, [path.join(root, "tools/gen-story-pins.mjs")], { cwd: root, encoding: "utf8", maxBuffer: 64 << 20 });
+console.log("\n==================== 4b. ストーリーの目標の場所の表を作り直す");
+process.stdout.write(gs.stdout || ""); if(gs.status !== 0) console.log("★ ストーリーの場所の表を作り直せませんでした（前の表のまま進めます。tools/story-fix.json を直す）。\n" +(gs.stderr || "").slice(0, 800));
 step(5, "タスクのページを作り直す", "tools/gen-tasks.mjs");
 step(6, "言語別の入口ページを作り直す", "tools/gen-en.mjs");
 const runAll = path.join(root, "checks", "run-all.mjs");

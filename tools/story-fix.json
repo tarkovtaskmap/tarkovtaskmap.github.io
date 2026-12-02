@@ -1,0 +1,65 @@
+{
+ "note": "tools/story-marks.json（CC0 の座標）をツールに入れる前の直し。2026-12-01 に、別の資料 2 つと tarkov.dev の扉・タスクの高さで 1 か所ずつ確かめた。drop = 出さない（[目標id, 場所の番号] または [目標id, '*']）、move = 別の目標に付け替える、copy = 別の目標の場所を写す、y = 高さ（階を決める。場所の番号順、null = 地上）、yByPlace = 範囲でまとめて決める高さ、hint = 吹き出しに添える説明 [英語, 日本語]、alias = 元データの古い id → 今の id",
+ "alias": {
+  "the-ticket-opt-9": "67bc7aeb828af7a5f180b291",
+  "the-ticket-main-7": "67bc885febc1b9a2446146c2"
+ },
+ "drop": [
+  ["68dea804e88b45b0ecefa10d", "*", "Batya「BEAR の痕跡」4 か所: ほかの資料では別の場所（Customs の小屋・Woods の BRDM・Reserve の屋上・Lighthouse の野営地）。裏付けなし"],
+  ["68cad2c2abcd16d97906a2d2", 3, "Batya の部隊章（Lighthouse）: BEAR の野営地の位置が資料で 300m 食い違う"],
+  ["68dbed28d01c49f4ed397cea", "*", "Batya の BEAR の野営地（Lighthouse）: 同上"],
+  ["69245fe39a65440680728ddb", "*", "Lightkeeper: 地図の絵の外（灯台の島）"],
+  ["692eb9b4ad4cf9794040bc68", "*", "Lightkeeper: 同上"],
+  ["68faaab4615a04b8ee0be802", "*", "Lightkeeper: 同上"],
+  ["the-ticket-opt-1", "*", "Prapor の野営地（Lighthouse）: BEAR の野営地と同じ、食い違う位置"],
+  ["the-ticket-opt-4", "*", "Lightkeeper: 地図の絵の外"],
+  ["the-ticket-main-29", "*", "Lightkeeper: 地図の絵の外"],
+  ["wiki-boreas-r4c5j1", "*", "今の目標の一覧に無い"],
+  ["wiki-boreas-1f52l8y", "*", "今の目標の一覧に無い"],
+  ["wiki-boreas-7w3mam", "*", "今の目標の一覧に無い"],
+  ["wiki-boreas-5zmovy", "*", "今の目標の一覧に無い"]
+ ],
+ "move": [
+  ["68e79075869625375c90c382", "*", "67dbffc1b68b82b75762d7f9", "Blue Fire: LexOs の閉鎖区画・Chekannaya の印付きの部屋は、装置のかけらの場所"],
+  ["69b2b143b6449f7050b302ed", "*", "69b2b139114270cbf48bcff4", "Boreas: AMG-10 の場所は「手に入れる」のほうの目標"],
+  ["67e561c8975a2620b00b388f", 1, "68ec687577b0c308f98a95d6", "The Unheard: 西棟の警備室のメモは「どの部屋か調べる」のほうの目標"]
+ ],
+ "copy": [
+  ["68ec674cb90b000b931f25c6", 0, "67bc885febc1b9a2446146c2", "The Ticket: 妨害装置は The Lab の 3 か所のどれか。講義室 R16 は The Unheard の目標と同じ部屋"]
+ ],
+ "y": {
+  "68c7e87321acda56046a7f4f": [-3.1],
+  "68c6aa4040bb6d7ff66c0abb": [-3.7],
+  "68c6aa469b0217ce22d6fb0b": [5.2],
+  "68cd423a99a8769285aa4a30": [22],
+  "6915bb41efc107ce960110de": [22],
+  "68dbed2b5268b9d311f2d2d2": [-13],
+  "690f8a20c616b5a85666d054": [6.85],
+  "68ec56e7fdf6af65ee217461": [30.7],
+  "68ec571087d1dcf9407e2439": [null, 5.2],
+  "68ec674cb90b000b931f25c6": [null, 5.2, 5.2],
+  "67e561c8975a2620b00b388f": [3.02],
+  "68ec687577b0c308f98a95d6": [-2.7],
+  "67e562960f167ed6145e0c93": [4.1],
+  "67dbffc1b68b82b75762d7f9": [7.9, 0.8],
+  "68e8d7b563fa6ade0f6327e5": [5.2, null, 30.7],
+  "68bc344f639c10be50558d6a": [10.3],
+  "68e2f412da3da7800550bcca": [10.3],
+  "68e2f41bf02c52291042a3aa": [10.3],
+  "68e2f43f658e1944967717d6": [10.3],
+  "68e4dc6ce8f4a928b9c97683": [-6],
+  "69b2b139114270cbf48bcff4": [null, -13.5, -13.7]
+ },
+ "yByPlace": [
+  { "map": "Interchange", "x": [40, 130], "z": [-330, -230], "y": 29, "why": "Carousel 拠点（ULTRA の IDEA 横のビストロ）= 2F" },
+  { "map": "Factory", "x": [-35, -5], "z": [35, 60], "y": -2, "why": "TerraGroup の保管室（タスク Dragnet の目標・鍵と同じ高さ）= 地下" }
+ ],
+ "hint": {
+  "67e561c8975a2620b00b388f": ["East wing, room 305 (3rd floor)", "東棟 305 号室（3 階）"],
+  "68f0f7d9a3fa68269236e047": ["Two-story dorms, room 110 (1st floor)", "2 階建ての寮 110 号室（1 階）"],
+  "67bc885febc1b9a2446146c2": ["One of 3 possible spots in The Lab (left glass lab in the containment block / lecture hall R16 / “Cat” in recreation area R21)", "The Lab の 3 か所のどれか（封じ込め区画の左のガラス張りの研究室 ／ 講義室 R16 ／ 休憩エリア R21 の「Cat」）"],
+  "68cad2c2abcd16d97906a2d2": ["One of 4 possible spots (the 4th is the BEAR camp on Lighthouse, which has no pin here)", "4 か所のどれか（残り 1 か所は Lighthouse の BEAR の野営地。位置を確かめられないので、印は出していません）"],
+  "67dbffc1b68b82b75762d7f9": ["Either of the 2 spots on Streets of Tarkov (each needs its own key)", "Streets of Tarkov の 2 か所のどちらか（それぞれ鍵が必要）"],
+  "68e8d7b563fa6ade0f6327e5": ["One of 3 possible spots (Ground Zero level 21+ / Lighthouse / The Lab)", "3 か所のどれか（Ground Zero レベル 21 以上 ／ Lighthouse ／ The Lab）"]
+ }
+}
