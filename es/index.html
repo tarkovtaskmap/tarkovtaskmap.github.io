@@ -1063,7 +1063,7 @@ const STR = {
 <p>トレーダー系のタスクとは別に、ストーリー章（Tour / Falling Skies / Batya / The Unheard / Blue Fire / They Are Already Here / Accidental Witness / The Labyrinth / The Ticket / Boreas）の<b>目標チェックリスト</b>があります。左の <b>「ストーリー」</b> を開くと、章ごとに目標が並びます。</p>
 <ul>
 <li>チェックを入れて進み具合を記録できます（モードごとに別保存）。「主要な目標を全部完了」「全部解除」ボタンもあります。</li>
-<li>章の <b>📍</b> を押すと、その章のまだ終わっていない目標の場所が地図に出ます（四角い 📖 の印と、同じ色の範囲）。目標の横の<b>マップ名</b>を押すと、その場所へ移ります。印を押すと目標が出て、<b>✓</b> で完了にできます。会話や納品など場所が決まっていない目標、Icebreaker、位置を確かめられない場所には出ません。説明はゲーム表記の英語です。</li>
+<li>章の <b>📍</b> を押すと、その章のまだ終わっていない目標の場所が地図に出ます（四角い 📖 の印と、同じ色の範囲）。目標の横の<b>マップ名</b>を押すと、その場所へ移ります。印を押すと目標が出て、<b>✓</b> で完了にできます。会話や納品など場所が決まっていない目標、Icebreaker、位置を確かめられない場所には出ません。説明は、このツールが英語から訳したものです（ゲーム内の言葉と違うことがあります。マウスを重ねると英語の原文が出ます）。</li>
 <li>トレーダー系タスクのうち、ストーリーの目標が条件になっているものには <span class="k">📖</span> が付きます（未達成は名前が出る／達成済みは ✓）。</li>
 <li>TarkovTracker取込で、章の完了も反映されます。</li>
 </ul></div></details>
@@ -1110,7 +1110,7 @@ const STR = {
 <p class="muted">このツールはゲームに一切アクセスしません（メモリ読取り・注入なし）。tarkov.dev の公開データと地図を使っています（地図: CC BY-NC-SA 4.0）。</p>`,
     ttModeLabel:"取り込むモード:", ttModePvp:"PvP", ttModePve:"PvE", ttModeSeasonal:"Seasonal",
     ttSummary:(lv,c,cKnown,f,o,s)=>`レベル <b>${lv||"-"}</b> ／ 完了タスク <b>${c}</b> 件（このツールで認識 ${cKnown} 件）／ 失敗 <b>${f}</b> 件 ／ 達成済みの目標 <b>${o}</b> 件 ／ ストーリーの目標 <b>${s}</b> 件`,
-    storySection:"📖 ストーリー", storyHint:"章の 📍 を押すと、その章のまだ終わっていない目標の場所を地図に出します。目標の横のマップ名を押すと、その場所へ移ります（会話や納品など、場所が決まっていない目標には付きません）。目標の説明はゲーム表記の英語です。",
+    storySection:"📖 ストーリー", storyHint:"章の 📍 を押すと、その章のまだ終わっていない目標の場所を地図に出します。目標の横のマップ名を押すと、その場所へ移ります（会話や納品など、場所が決まっていない目標には付きません）。目標の説明は、このツールが英語から訳したものです（ゲーム内の言葉と違うことがあります）。説明にマウスを重ねると英語の原文が出ます。",
     storyShowBtn:(n,on)=>on?`📍 地図に出しています（残り ${n}）— 押すと消す`:`📍 この章の場所を地図に出す（残り ${n}）`, storyPlaceTip:"この場所を地図で見る", storyNotOnMap:"このマップには場所がありません", storyMarkDone:"完了にする（もう一度押すと戻す）", storyHideBtn:"📖 この章の印を消す", storyNoLeft:"この章の、場所のある目標はすべて完了しています",
     storyNone:"ストーリーのデータを取得できませんでした（「データ更新」を押してください）。", storyOptional:"任意",
     storyDoneAll:"主要な目標を全部完了", storyClear:"全部解除", storyReqLabel:"ストーリーの目標が条件:",
@@ -1176,7 +1176,7 @@ const STR = {
     obsHelpBar:"配信用の表示です（OBS の中では、この案内は出ません。× で消せます）",
     // 新しくなったこと・お礼
     newsTip:"新しくなったこと", newsThanksTitle:"ありがとうございます", newsThanksBody:"ご意見・不具合の報告・翻訳の直しを送ってくださった皆さま、ありがとうございます。いただいた声をもとに直しています。", newsTrNote:"日本語と英語以外の画面は、機械翻訳をもとにしています。不自然な訳は、ご意見箱の「🌐 翻訳の直し」で教えてください。",
-    keySection:"🔑 鍵の場所", keySearchPh:"鍵を探す（例: しゃいんりょう 314）", keyHint:"鍵の名前（日本語・英語）・読み仮名・部屋番号で探せます。選ぶと、その鍵で開く扉に 🔑 の印が付きます。何本でも選べます。", keyNoHit:"見つかりません", keyMore:n=>`ほか ${n} 本（もう少し詳しく入力してください）`, keyNoLoc:"場所のデータがありません", keyOtherMap:m=>`このツールに無いマップ: ${m}`, keyCount:n=>`${n} か所`, keyRemove:"外す", keyRemoveBtn:"🔑 この鍵を外す", keyClearAll:"鍵をすべて外す", keyChoose:"🔑 この鍵の扉をすべて表示", keyShowTip:"この鍵で開く扉を地図に表示", keyLabel:"開ける鍵", keyUnknown:"不明", keyTasks:"この鍵を使うタスク", keyNotOnMap:"このマップには無い", keyMapSwitched:m=>`${m} に切り替えました`, lockKindDoor:"ドア", lockKindTrunk:"車のドア・トランク", lockKindContainer:"入れ物", lockKindOther:"鍵", news1202:"ストーリー章の目標の場所を、地図に出せるようになりました（左の「📖 ストーリー」）。章の 📍 を押すと、まだ終わっていない目標に印が付き、マップと階も切り替わります。印の ✓ で完了にでき、巡回ルートの番号にも入ります。座標は szepiz さんの公開データ（CC0）を、ほかの資料と照らし合わせて使っています。Icebreaker と、位置を確かめられない場所には出ません。（ご意見箱のご要望）", news1130:"「🔑 鍵の場所」を追加しました（左の欄）。鍵を選ぶと、その鍵で開く扉に印が付き、マップと階も切り替わります。日本語名・英語名・読み仮名（ひらがなのままで OK）・部屋番号で探せます。何本でも選べ、巡回ルートの番号にも入ります。あわせて、レイド前チェックと脱出の条件のアイテム名を、ゲームの日本語名で出すようにしました。",
+    keySection:"🔑 鍵の場所", keySearchPh:"鍵を探す（例: しゃいんりょう 314）", keyHint:"鍵の名前（日本語・英語）・読み仮名・部屋番号で探せます。選ぶと、その鍵で開く扉に 🔑 の印が付きます。何本でも選べます。", keyNoHit:"見つかりません", keyMore:n=>`ほか ${n} 本（もう少し詳しく入力してください）`, keyNoLoc:"場所のデータがありません", keyOtherMap:m=>`このツールに無いマップ: ${m}`, keyCount:n=>`${n} か所`, keyRemove:"外す", keyRemoveBtn:"🔑 この鍵を外す", keyClearAll:"鍵をすべて外す", keyChoose:"🔑 この鍵の扉をすべて表示", keyShowTip:"この鍵で開く扉を地図に表示", keyLabel:"開ける鍵", keyUnknown:"不明", keyTasks:"この鍵を使うタスク", keyNotOnMap:"このマップには無い", keyMapSwitched:m=>`${m} に切り替えました`, lockKindDoor:"ドア", lockKindTrunk:"車のドア・トランク", lockKindContainer:"入れ物", lockKindOther:"鍵", news1203:"ストーリー章の目標の説明を、日本語で読めるようになりました（英語の文を、このツールで訳したものです。ゲーム内の言葉と違うことがあります）。説明にマウスを重ねると英語の原文が出ます。10 言語すべてで訳しています。", news1202:"ストーリー章の目標の場所を、地図に出せるようになりました（左の「📖 ストーリー」）。章の 📍 を押すと、まだ終わっていない目標に印が付き、マップと階も切り替わります。印の ✓ で完了にでき、巡回ルートの番号にも入ります。座標は szepiz さんの公開データ（CC0）を、ほかの資料と照らし合わせて使っています。Icebreaker と、位置を確かめられない場所には出ません。（ご意見箱のご要望）", news1130:"「🔑 鍵の場所」を追加しました（左の欄）。鍵を選ぶと、その鍵で開く扉に印が付き、マップと階も切り替わります。日本語名・英語名・読み仮名（ひらがなのままで OK）・部屋番号で探せます。何本でも選べ、巡回ルートの番号にも入ります。あわせて、レイド前チェックと脱出の条件のアイテム名を、ゲームの日本語名で出すようにしました。",
     newsNames:"お名前の掲載をご了承いただいた方：", newsThanksHow:"お名前（ハンドルネーム）を載せてもよい方は、ご意見箱に「名前を載せてよい：○○」とお書きください。", pwLblPower:"電源", pwLblGate:"開閉", pwLblDrain:"排水", powerFor:n=>`${n} の電源・操作パネル`, powerAt:(f,l)=>`操作する場所：地図の「⚡ ${l}」の札${f ? "（" + f + "）" : ""}`, news1129:"「タスクの納品アイテム一覧」のページを追加しました（全タスク一覧の上の「納品アイテム」から）。必要な数・FIR が要るか・どのタスクかが分かります。マップ別のタスク一覧から、そのマップのまま地図を開けるようにしました。日本語のタスクのページは、アイテムと鍵の名前をゲームの日本語版と同じにしました。地図に右クリックで付けた 📌 は、📌 をクリックすると編集・削除できます。", news1121:"巡回ルート番号が、別の階にある印を飛ばしていたのを直しました（例: Customs の The Courier → 寮の Golden Swag）。別の階の印も薄く「2F」などの札付きで番号に入り、押すとその階を表示できます。凡例には回る順番が出ます。ご報告ありがとうございました。", news1117b:"Shoreline・Customs などで、屋外のタスクの印が「地下」や「2F」として扱われ、地図が暗い階で開いていたのを直しました。階の決め方を tarkov.dev と同じにし、地下の脱出口（Customs の Old Gas Station、Reserve の D-2 など）も正しい階に出します。", news1117:"The Lab の脱出口を正しい階（地下・2F）に表示し、電源・開閉・排水の操作場所を「⚡ 電源」などの札で地図に出しました（Reserve の D-2 なども）。", news1116:"The Lab の地図が実際より大きく表示され、印の位置とずれていたのを直しました（全フロア）。", news1116b:"Mechanic の「To the Light」のタスク（Trust but Verify など）は、元のデータ（tarkov.dev）にまだ入っていないため表示できません。入りしだい自動で表示されます。", news1115:"韓国語の画面を追加しました。", news1114:"「𝕏 で共有」ボタンと、配信用の表示（OBS などに重ねられる、背景が透明な画面）を追加しました。",
     news1112:"スペイン語・トルコ語の画面、「📲 アプリとして使う」、ご意見箱の「🌐 翻訳の直し」を追加しました。", news1107:"日本語のタスクページ（📋 全タスク一覧）を追加しました。各タスクの目標・場所・報酬を日本語で確認できます。", news1104:"ドイツ語の画面を追加しました。",
     news1027:"スマホで使いやすくし、ポーランド語・ポルトガル語の画面を追加しました。", news1016:"Lighthouse の「Road to Military Base V-Ex」を地図に追加しました。", news1013:"条件のある脱出地点（登るための道具・バッグ不可・有料など）に印を付け、トランジットの行き先と条件を出すようにしました。",
@@ -1486,7 +1486,7 @@ const STR = {
     newsThanksBody:"Thank you to everyone who has sent feedback, bug reports and translation fixes. Your messages are how this tool gets better.",
     newsTrNote:"Languages other than Japanese and English are based on machine translation. If something reads oddly, please let me know with “🌐 Translation fix” in the feedback form.",
     newsNames:"Listed with their permission:", newsThanksHow:"Want your name (or handle) listed here? Write “OK to list my name: ___” in the feedback form.",
-    keySection:"🔑 Key locations", keySearchPh:"Search keys (e.g. dorm 314)", keyHint:"Pick a key to put a 🔑 pin on every door it opens. Pick as many as you like.", keyNoHit:"No matching keys", keyMore:n=>`${n} more — type more to narrow it down`, keyNoLoc:"No location data", keyOtherMap:m=>`On a map this tool doesn't have: ${m}`, keyCount:n=>`${n} lock${n === 1 ? "" : "s"}`, keyRemove:"Remove", keyRemoveBtn:"🔑 Remove this key", keyClearAll:"Remove all keys", keyChoose:"🔑 Show every door for this key", keyShowTip:"Show the doors this key opens", keyLabel:"Key", keyUnknown:"unknown", keyTasks:"Tasks that need it", keyNotOnMap:"not on this map", keyMapSwitched:m=>`Switched to ${m}`, lockKindDoor:"Door", lockKindTrunk:"Car door / trunk", lockKindContainer:"Container", lockKindOther:"Lock", news1202:"Story chapter objectives can now be shown on the map (📖 Story, on the left). Press 📍 on a chapter: unfinished objectives get pins, and the map and floor switch for you. Press ✓ in a pin to mark it done; they also count in the route numbers. Positions come from szepiz's public data (CC0), cross-checked with other sources. Icebreaker and a few uncertain spots have no pins. (Requested in the feedback box)", news1130:"New: “🔑 Key locations” (left panel). Pick a key and every door it opens is pinned on the map — the map and floor switch automatically. Search by name, short name or room number; pick as many keys as you like, and they’re included in the route numbers.",
+    keySection:"🔑 Key locations", keySearchPh:"Search keys (e.g. dorm 314)", keyHint:"Pick a key to put a 🔑 pin on every door it opens. Pick as many as you like.", keyNoHit:"No matching keys", keyMore:n=>`${n} more — type more to narrow it down`, keyNoLoc:"No location data", keyOtherMap:m=>`On a map this tool doesn't have: ${m}`, keyCount:n=>`${n} lock${n === 1 ? "" : "s"}`, keyRemove:"Remove", keyRemoveBtn:"🔑 Remove this key", keyClearAll:"Remove all keys", keyChoose:"🔑 Show every door for this key", keyShowTip:"Show the doors this key opens", keyLabel:"Key", keyUnknown:"unknown", keyTasks:"Tasks that need it", keyNotOnMap:"not on this map", keyMapSwitched:m=>`Switched to ${m}`, lockKindDoor:"Door", lockKindTrunk:"Car door / trunk", lockKindContainer:"Container", lockKindOther:"Lock", news1203:"Story objective descriptions are now translated into the tool’s other 9 languages. In English they stay as shown in-game.", news1202:"Story chapter objectives can now be shown on the map (📖 Story, on the left). Press 📍 on a chapter: unfinished objectives get pins, and the map and floor switch for you. Press ✓ in a pin to mark it done; they also count in the route numbers. Positions come from szepiz's public data (CC0), cross-checked with other sources. Icebreaker and a few uncertain spots have no pins. (Requested in the feedback box)", news1130:"New: “🔑 Key locations” (left panel). Pick a key and every door it opens is pinned on the map — the map and floor switch automatically. Search by name, short name or room number; pick as many keys as you like, and they’re included in the route numbers.",
     pwLblPower:"Power", pwLblGate:"Gate", pwLblDrain:"Drain", powerFor:n=>`Power / control panel for ${n}`, powerAt:(f,l)=>`Where to activate: the “⚡ ${l}” tag on the map${f ? " (" + f + ")" : ""}`, news1129:"Added a “Task items” page listing every item you hand in for tasks (how many, FIR or not, and for which task) — find it at the top of the task list. Per-map task pages now have a button that opens the tool on that map. Tip: click a 📌 note you added with right-click to edit or delete it.", news1121:"Fixed the numbered route skipping pins on other floors (e.g. Customs: The Courier → Golden Swag in the dorms). Pins on other floors are now numbered too, faded with a “2F”-style tag, and you can click one to show that floor. The legend now lists the visiting order. Thanks for the report!", news1117b:"Fixed outdoor task pins on Shoreline, Customs and other maps being treated as “Underground” or “2F” (the map opened on a dark floor). Floors now follow the same rules as tarkov.dev, and underground extracts (Customs’ Old Gas Station, Reserve’s D-2, etc.) show on the right floor.", news1117:"The Lab extracts now show on the right floor (basement / 2F), and the power, gate and drain controls are marked on the map with “⚡ Power”-style tags (also Reserve’s D-2 and more).", news1116:"Fixed The Lab map being drawn too large, which put pins in the wrong place (all floors).", news1116b:"Mechanic’s “To the Light” tasks (Trust but Verify, etc.) can’t be shown yet because they’re still missing from the data source (tarkov.dev). They’ll appear automatically once added.", news1115:"Added Korean.", news1114:"Added a “Share on 𝕏” button and a stream overlay (a transparent view you can put on top of your stream in OBS etc.).",
     news1112:"Added Spanish and Turkish, “📲 Install as app”, and “🌐 Translation fix” in the feedback form.", news1104:"Added German.",
     news1027:"Added task list pages (objectives, locations and rewards for every task), a better phone layout, and Polish and Portuguese.",
@@ -2266,6 +2266,26 @@ function saveCache(data){
 /* ---------- 状態 ---------- */
 let DATA = null;                 // { maps, tasks, story }
 let STORY = null;                // { chapters:[{id,name,wiki,objectives[]}], taskReqs:{taskId:[{chapter,chapterName,obj,text}]} }
+// ストーリーの目標の説明の訳（12/3〜）。ゲームの公式の訳は公開されていない（tarkov.dev にも無い）ので、このツールで訳したもの。
+// 画面の言語のファイル story-l10n/<言語>.js だけを後から読む（英語の画面は読まない）。元は tools/story-l10n/<言語>.json → tools/gen-story-l10n.mjs。
+// 英語の文そのものを鍵にして引くので、パッチで英語が変わった目標は古い訳を出さずに英語のまま出る。訳した文にマウスを重ねると英語の原文が出る
+const STORY_L10N_DIR = "/story-l10n/";
+let STORY_L10N = null, storyL10nAsked = false;
+const stT = s => (STORY_L10N && s && STORY_L10N[s]) || s;
+const stTitle = s => STORY_L10N && s && STORY_L10N[s] ? ` title="${escH(s)}"` : "";
+function loadStoryL10n(){
+  if(LANG === "en" || storyL10nAsked) return;
+  storyL10nAsked = true;
+  const s = document.createElement("script");
+  s.src = STORY_L10N_DIR + LANG + ".js";
+  s.onload = () => {
+    if(!window.__STORY_L10N__) return;
+    STORY_L10N = window.__STORY_L10N__;
+    try{ renderStory(); renderQuestList(); if(storyOn.size) renderMarkers(); }catch(e){ console.warn(e); }
+  };
+  s.onerror = () => console.warn("/story-l10n/" + LANG + ".js なし（ストーリーの説明は英語のまま）");
+  document.head.appendChild(s);
+}
 let TASKS = [];                  // 整形済みタスク
 let EXTRACTS = {};               // normalizedName -> [{name,faction,position}]
 let TRANSITS = {};               // normalizedName -> [{description,position}]
@@ -2547,7 +2567,7 @@ function buildChain(){
 // ストーリー目標が条件のタスク（📖）
 function escH(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
 function storyReqLines(t){
-  return (t.storyReq || []).map(r => `${storyDone.has(r.obj) ? "✓" : "…"} ${r.chapterName}: ${r.text}`);
+  return (t.storyReq || []).map(r => `${storyDone.has(r.obj) ? "✓" : "…"} ${r.chapterName}: ${stT(r.text)}`);
 }
 function storyReqHtml(t){
   const l = storyReqLines(t);
@@ -3110,7 +3130,7 @@ function renderMarkers(){
     const fi = md.floors && curFloor != null && k.fi !== curFloor ? k.fi : -1;
     const fName = fi >= 0 ? floorDisp(md.floors[fi].jp) : "";
     const popup = storyPinPopup(k, fi, fName);
-    const tip = `📖 ${escH(k.c.name)}` + (fName ? ` (${escH(fName)})` : "") + k.objs.slice(0, 3).map(o => `<br>${escH(o.text)}`).join("") + (k.objs.length > 3 ? " …" : "");
+    const tip = `📖 ${escH(k.c.name)}` + (fName ? ` (${escH(fName)})` : "") + k.objs.slice(0, 3).map(o => `<br>${escH(stT(o.text))}`).join("") + (k.objs.length > 3 ? " …" : "");
     if(k.area && fi < 0)
       L.polygon(k.area.map(a => L.latLng(a[1], a[0])), { color:STORY_COL, weight:1.5, opacity:.9, fillColor:STORY_COL, fillOpacity:.14 })
         .bindPopup(popup, { maxWidth:320 }).addTo(markerLayer);
@@ -3540,10 +3560,10 @@ function storyClusters(mn){
   return out;
 }
 function storyPinPopup(k, fi, fName){
-  const hints = [...new Set(k.objs.map(o => STORY_HINT[o.id]).filter(Boolean).map(h => h[LANG === "ja" ? 1 : 0]))];
+  const hints = [...new Set(k.objs.map(o => STORY_HINT[o.id]).filter(Boolean).map(h => LANG === "ja" ? h[1] : stT(h[0])))];
   return `<div class="stpop"><b>📖 ${escH(k.c.name)}</b>` + (fName ? ` <span class="muted">(${escH(fName)})</span>` : "") +
     k.objs.map(o => { const dn = storyDone.has(o.id);
-      return `<div class="stline"><button type="button" onclick="storyPinDone('${o.id}')" title="${escH(T("storyMarkDone"))}" aria-label="${escH(T("storyMarkDone"))}">${dn ? "↩" : "✓"}</button><span${dn ? ` style="text-decoration:line-through;color:#777"` : ""}>${escH(o.text)}${o.type === "optional" ? ` <span style="color:#555">(${escH(T("storyOptional"))})</span>` : ""}</span></div>`; }).join("") +
+      return `<div class="stline"><button type="button" onclick="storyPinDone('${o.id}')" title="${escH(T("storyMarkDone"))}" aria-label="${escH(T("storyMarkDone"))}">${dn ? "↩" : "✓"}</button><span${dn ? ` style="text-decoration:line-through;color:#777"` : ""}${stTitle(o.text)}>${escH(stT(o.text))}${o.type === "optional" ? ` <span style="color:#555">(${escH(T("storyOptional"))})</span>` : ""}</span></div>`; }).join("") +
     hints.map(h => `<div class="sthint">※ ${escH(h)}</div>`).join("") +
     (k.c.wiki ? `<div style="margin-top:4px"><a href="${escH(k.c.wiki)}" target="_blank" rel="noopener">Wiki ↗</a></div>` : "") +
     (fi >= 0 ? `<div><button onclick="gotoFloor(${fi})" style="margin-top:6px">${escH(T("routeFloorGo", fName))}</button></div>` : "") +
@@ -3610,7 +3630,7 @@ function renderStory(){
       const mc = new Map(); for(const p of storyPinsOf(o)) mc.set(p[0], (mc.get(p[0]) || 0) + 1);
       const places = [...mc].map(([mn, n]) => `<button type="button" class="stplace${mn === curMap ? " cur" : ""}" data-oid="${escH(o.id)}" data-map="${mn}" title="${escH(T("storyPlaceTip"))}">📍${escH(mapDisp(MAPBY[mn]))}${n > 1 ? " ×" + n : ""}</button>`).join("");
       return `<label class="stobj${opt ? " opt" : ""}${dn ? " done" : ""}"><input type="checkbox" data-oid="${escH(o.id)}" ${dn ? "checked" : ""}>` +
-             `<span class="tx">${escH(o.text)}</span>${opt ? `<span class="stopt">${T("storyOptional")}</span>` : ""}${places ? `<span class="stplaces">${places}</span>` : ""}</label>`;
+             `<span class="tx"${stTitle(o.text)}>${escH(stT(o.text))}</span>${opt ? `<span class="stopt">${T("storyOptional")}</span>` : ""}${places ? `<span class="stplaces">${places}</span>` : ""}</label>`;
     }).join("");
     const on = storyOn.has(c.id), nPin = storyLeft(c).length, hasPin = c.objectives.some(o => storyPinsOf(o).length);
     det.innerHTML =
@@ -4311,6 +4331,7 @@ function applyData(data){
   // ストーリー章のデータが取れなかった/古いキャッシュに無いときは、同梱スナップショットの分を使う(章の内容はモードに依らない)
   STORY = data.story || (window.__EFT_SNAPSHOT__ && window.__EFT_SNAPSHOT__.data && window.__EFT_SNAPSHOT__.data.story) || null;
   TASKS = prepTasks(data.tasks);
+  loadStoryL10n();
   renderStory();
   EXTRACTS = {}; TRANSITS = {}; HAZARDS = {}; LOCKS = {}; SWITCHES = {}; BOSSES = {}; SPAWNS = {}; MAPMETA = {};
   for(const m of data.maps){
@@ -4541,6 +4562,7 @@ document.getElementById("helpdlg").addEventListener("click", e => { if(e.target.
 /* 新しくなったこと: 公開した変更の短いお知らせ（新しい順）。公開のたびに先頭へ足す（d = 公開した日、k = 文言のキー）。
    only = その言語の画面だけに出す。前に見たとき（初めてなら前回開いたとき）より新しいものがあると ✨ に赤い印が付く */
 const NEWS = [
+  { d:"2026-12-03", k:"news1203" },
   { d:"2026-12-02", k:"news1202" },
   { d:"2026-11-30", k:"news1130" },
   { d:"2026-11-29", k:"news1129" },

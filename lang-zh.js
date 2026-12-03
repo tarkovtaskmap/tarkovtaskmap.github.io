@@ -185,7 +185,7 @@ window.__STR_ZH__ = {
 <p>除了商人任务，还有<b>剧情章节的目标清单</b>（Tour / Falling Skies / Batya / The Unheard / Blue Fire / They Are Already Here / Accidental Witness / The Labyrinth / The Ticket / Boreas）。在侧栏中打开<b>「剧情」</b>即可查看每个章节的目标。</p>
 <ul>
 <li>勾选目标即可记录进度（按模式分别保存）。还有「完成全部主线目标」和「全部清除」按钮。</li>
-<li>点击章节的 <b>📍</b>，会在地图上显示该章节未完成目标的位置（方形 📖 标记和同色的范围）。点击目标旁的<b>地图名</b>可跳到该位置。点击标记可查看目标，点 <b>✓</b> 标为完成。没有固定地点的目标、Icebreaker，以及少数无法确认的位置不会显示。说明文字与游戏内一样为英文。</li>
+<li>点击章节的 <b>📍</b>，会在地图上显示该章节未完成目标的位置（方形 📖 标记和同色的范围）。点击目标旁的<b>地图名</b>可跳到该位置。点击标记可查看目标，点 <b>✓</b> 标为完成。没有固定地点的目标、Icebreaker，以及少数无法确认的位置不会显示。说明文字由本工具从英文翻译而来（可能与游戏内的措辞不同）。将鼠标悬停在说明上可查看英文原文。</li>
 <li>需要某个剧情目标的商人任务会带有 <span class="k">📖</span> 标记（未满足的会列出所需条件；满足后显示 ✓）。</li>
 <li>TarkovTracker 导入也会应用章节的完成情况。</li>
 </ul></div></details>
@@ -232,7 +232,7 @@ window.__STR_ZH__ = {
 <p class="muted">本工具不会接触游戏（不读取内存、不注入）。使用 tarkov.dev 的公开数据和地图（地图：CC BY-NC-SA 4.0）。</p>`,
   ttModeLabel:"游戏模式：", ttModePvp:"PvP", ttModePve:"PvE", ttModeSeasonal:"赛季",
   ttSummary:(lv,c,cKnown,f,o,s)=>`等级 <b>${lv||"-"}</b> / 已完成任务 <b>${c}</b>（此处可识别 ${cKnown} 个）/ 已失败 <b>${f}</b> / 已完成目标 <b>${o}</b> / 剧情目标 <b>${s}</b>`,
-  storySection:"📖 剧情", storyHint:"点击章节的 📍，会在地图上显示该章节未完成目标的位置。点击目标旁的地图名可跳到该位置（对话、上交等没有固定地点的目标不会显示）。说明文字与游戏内一样为英文。",
+  storySection:"📖 剧情", storyHint:"点击章节的 📍，会在地图上显示该章节未完成目标的位置。点击目标旁的地图名可跳到该位置（对话、上交等没有固定地点的目标不会显示）。说明文字由本工具从英文翻译而来（可能与游戏内的措辞不同）。将鼠标悬停在说明上可查看英文原文。",
   storyShowBtn:(n,on)=>on?`📍 已显示在地图上（剩余 ${n}）——点击隐藏`:`📍 在地图上显示本章节（剩余 ${n}）`, storyPlaceTip:"在地图上查看此位置", storyNotOnMap:"本地图没有", storyMarkDone:"标记为完成（再次点击可撤销）", storyHideBtn:"📖 隐藏本章节的标记", storyNoLeft:"本章节有位置的目标都已完成",
   storyNone:"无法加载剧情数据（请点击更新数据）。", storyOptional:"可选",
   storyDoneAll:"完成全部主线目标", storyClear:"全部清除", storyReqLabel:"需要剧情目标：",
@@ -297,7 +297,7 @@ window.__STR_ZH__ = {
   obsWindowNote:"在本浏览器中以单独窗口打开时，每次在工具中更换任务或地图都会自动更新。可以放在第二块显示器上，或用 OBS 的“窗口采集”捕获。", obsCount:n=>`${n} 个任务`, obsEmpty:"此地图上没有已选任务", obsHelpBar:"直播叠加层（在 OBS 中不会显示此提示；点 × 关闭）",
   // 新しくなったこと・お礼
   newsTip:"更新内容", newsThanksTitle:"感谢", newsThanksBody:"感谢所有发送反馈、错误报告和翻译修正的朋友。工具正是根据这些意见不断改进的。", newsTrNote:"除日语和英语外，其他语言的界面基于机器翻译。如有不自然的地方，请通过反馈表中的“🌐 翻译修正”告诉我。", newsNames:"经本人同意：",
-  keySection:"🔑 钥匙位置", keySearchPh:"搜索钥匙（例：314）", keyHint:"选择钥匙后，它能打开的每扇门都会出现 🔑 标记。可以选任意多把。", keyNoHit:"没有找到钥匙", keyMore:n=>`还有 ${n} 把——请输入更多内容缩小范围`, keyNoLoc:"没有位置数据", keyOtherMap:m=>`在本工具没有的地图上：${m}`, keyCount:n=>`${n} 处`, keyRemove:"移除", keyRemoveBtn:"🔑 移除这把钥匙", keyClearAll:"移除所有钥匙", keyChoose:"🔑 显示这把钥匙的所有门", keyShowTip:"在地图上显示这把钥匙能打开的门", keyLabel:"钥匙", keyUnknown:"未知", keyTasks:"需要它的任务", keyNotOnMap:"不在此地图", keyMapSwitched:m=>`已切换到 ${m}`, lockKindDoor:"门", lockKindTrunk:"车门／后备箱", lockKindContainer:"容器", lockKindOther:"锁", news1202:"新功能：可以在地图上显示剧情章节目标的位置（左侧「📖 剧情」）。点击章节的 📍，未完成的目标会标在地图上，地图和楼层会自动切换。点标记里的 ✓ 即可标为完成，也会计入路线编号。坐标来自 szepiz 的公开数据（CC0），并与其他资料核对过。Icebreaker 和少数无法确认的位置没有标记。", news1130:"新功能：左侧的「🔑 钥匙位置」。选择一把钥匙，它能打开的每扇门都会在地图上标出，地图和楼层会自动切换。可按名称、简称或房间号搜索；钥匙数量不限，也会计入路线编号。",
+  keySection:"🔑 钥匙位置", keySearchPh:"搜索钥匙（例：314）", keyHint:"选择钥匙后，它能打开的每扇门都会出现 🔑 标记。可以选任意多把。", keyNoHit:"没有找到钥匙", keyMore:n=>`还有 ${n} 把——请输入更多内容缩小范围`, keyNoLoc:"没有位置数据", keyOtherMap:m=>`在本工具没有的地图上：${m}`, keyCount:n=>`${n} 处`, keyRemove:"移除", keyRemoveBtn:"🔑 移除这把钥匙", keyClearAll:"移除所有钥匙", keyChoose:"🔑 显示这把钥匙的所有门", keyShowTip:"在地图上显示这把钥匙能打开的门", keyLabel:"钥匙", keyUnknown:"未知", keyTasks:"需要它的任务", keyNotOnMap:"不在此地图", keyMapSwitched:m=>`已切换到 ${m}`, lockKindDoor:"门", lockKindTrunk:"车门／后备箱", lockKindContainer:"容器", lockKindOther:"锁", news1203:"剧情目标的说明现已提供中文（由本工具从英文翻译，可能与游戏内的措辞不同）。将鼠标悬停在说明上可查看英文原文。", news1202:"新功能：可以在地图上显示剧情章节目标的位置（左侧「📖 剧情」）。点击章节的 📍，未完成的目标会标在地图上，地图和楼层会自动切换。点标记里的 ✓ 即可标为完成，也会计入路线编号。坐标来自 szepiz 的公开数据（CC0），并与其他资料核对过。Icebreaker 和少数无法确认的位置没有标记。", news1130:"新功能：左侧的「🔑 钥匙位置」。选择一把钥匙，它能打开的每扇门都会在地图上标出，地图和楼层会自动切换。可按名称、简称或房间号搜索；钥匙数量不限，也会计入路线编号。",
   newsThanksHow:"希望在这里列出你的名字（或昵称）吗？请在反馈表中写上“可以列出我的名字：___”。", pwLblPower:"电源", pwLblGate:"开门", pwLblDrain:"排水", powerFor:n=>`${n} 的电源/操作面板`, powerAt:(f,l)=>`操作位置：地图上的“⚡ ${l}”标签${f ? "（" + f + "）" : ""}`, news1129:"新增“Task items”页面：列出任务中需要上交的所有物品（数量、是否需要 FIR、用于哪个任务），入口在任务列表顶部。按地图分类的任务页面新增按钮，可直接在该地图上打开工具。提示：点击右键添加的 📌 备注即可编辑或删除。", news1121:"修正了巡回路线编号会跳过其他楼层标记的问题（例：Customs 的 The Courier → 宿舍里的 Golden Swag）。其他楼层的标记现在也会编号，以半透明加“2F”等标签显示，点击即可切换到该楼层。图例中会显示巡回顺序。感谢反馈！", news1117b:"修正了 Shoreline、Customs 等地图上户外任务标记被当作“地下”或“2F”、地图打开时停在昏暗楼层的问题。楼层判定改为与 tarkov.dev 相同，地下撤离点（Customs 的 Old Gas Station、Reserve 的 D-2 等）也显示在正确楼层。", news1117:"The Lab 的撤离点现在显示在正确的楼层（地下/2F），电源、开门、排水的操作位置也以“⚡ 电源”等标签标在地图上（Reserve 的 D-2 等也是）。", news1116:"修复了 The Lab 地图显示过大、标记位置错位的问题（所有楼层）。", news1116b:"Mechanic 的“To the Light”任务（Trust but Verify 等）尚未收录到数据源（tarkov.dev）中，因此暂时无法显示。收录后会自动显示。", news1115:"新增韩语。", news1114:"新增“分享到 𝕏”按钮和直播叠加层（可叠加到 OBS 等的透明画面）。", news1112:"新增西班牙语和土耳其语、“📲 安装为应用”，以及反馈表中的“🌐 翻译修正”。", news1104:"新增德语。",
   news1027:"新增全部任务的列表页面（目标、地点和奖励；英文），改进手机显示，并新增波兰语和葡萄牙语。", news1016:"在灯塔地图上新增撤离点“Road to Military Base V-Ex”。", news1013:"有条件的撤离点（攀爬装备、不能带背包、付费等）现在会显示标记，传送点也会显示目的地和条件。",
 };

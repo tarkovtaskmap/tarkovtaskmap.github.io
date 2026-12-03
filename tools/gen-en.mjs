@@ -15,7 +15,7 @@ for (const L of PAGE_LANGS) {
 }
 
 // 同梱ファイル（ページが /xx/ にあるので、サイトの一番上から読む）
-const ASSETS = ["data-snapshot.js", "data-snapshot-pve.js", "ja-supplement.js", "lang-zh.js", "lang-ru.js", "lang-pl.js", "lang-pt.js", "lang-de.js", "lang-es.js", "lang-tr.js", "lang-ko.js", "lighthouse-map.jpg"];
+const ASSETS = ["data-snapshot.js", "data-snapshot-pve.js", "ja-supplement.js", "lang-zh.js", "lang-ru.js", "lang-pl.js", "lang-pt.js", "lang-de.js", "lang-es.js", "lang-tr.js", "lang-ko.js", "lighthouse-map.jpg", "story-l10n/"];   // story-l10n/ = ストーリーの説明の訳のフォルダ（12/3〜）
 const esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 
 const done = [];

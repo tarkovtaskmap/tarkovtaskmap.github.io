@@ -5,6 +5,7 @@
 //   3. gen-snapshot.mjs  … 同梱データ（データが取れないときの予備）を新しくする
 //   4. gen-keys.mjs      … 鍵の名前（英語・日本語）と読み仮名の表（index.html の KEY_TABLE）と、アイテムの日本語名の表（ITEM_JA）を作り直す。増えた鍵の読みを一覧で出す（11/29〜 鍵の場所）
 //  4b. gen-story-pins.mjs … ストーリーの目標の場所の表（STORY_PINS）を作り直す。マップが増えたとき（Icebreaker など）もここで入る（12/1〜）
+//  4c. gen-story-l10n.mjs … ストーリーの目標の説明の訳のファイル（story-l10n/）を作り直す。訳の無い文を一覧で出す（12/3〜）
 //   5. gen-tasks.mjs     … タスクのページ・マップ別・納品アイテム・変わったタスク・サイトマップを作り直す
 //   6. gen-en.mjs        … 言語別の入口ページを作り直す
 //   7. checks/run-all.mjs … 全部の確認テスト（手元だけにある。数分かかる）
@@ -42,6 +43,11 @@ const keyNews = /## (増えた|変わった)鍵/.test(gk.stdout || "");
 const gs = spawnSync(process.execPath, [path.join(root, "tools/gen-story-pins.mjs")], { cwd: root, encoding: "utf8", maxBuffer: 64 << 20 });
 console.log("\n==================== 4b. ストーリーの目標の場所の表を作り直す");
 process.stdout.write(gs.stdout || ""); if(gs.status !== 0) console.log("★ ストーリーの場所の表を作り直せませんでした（前の表のまま進めます。tools/story-fix.json を直す）。\n" +(gs.stderr || "").slice(0, 800));
+// ストーリーの説明の訳: 新しい目標や英語が変わった目標は「訳の無い文」に出る（その文は英語のまま出る。tools/story-l10n/<言語>.json に訳を足してもう一度。12/3〜）
+const gl = spawnSync(process.execPath, [path.join(root, "tools/gen-story-l10n.mjs")], { cwd: root, encoding: "utf8", maxBuffer: 64 << 20 });
+console.log("\n==================== 4c. ストーリーの説明の訳のファイルを作り直す");
+process.stdout.write(gl.stdout || ""); if(gl.status !== 0) console.log("★ ストーリーの説明の訳のファイルを作り直せませんでした（前のまま進めます）。\n" + (gl.stderr || "").slice(0, 400));
+const storyTlMiss = /訳の無い文が合わせて/.test(gl.stdout || "");
 step(5, "タスクのページを作り直す", "tools/gen-tasks.mjs");
 step(6, "言語別の入口ページを作り直す", "tools/gen-en.mjs");
 const runAll = path.join(root, "checks", "run-all.mjs");
@@ -52,8 +58,9 @@ else console.log("\n（checks/ が無いので確認テストは飛ばしまし�
 const chg = fs.existsSync(path.join(root, "tools", "changes.json")) ? JSON.parse(fs.readFileSync(path.join(root, "tools", "changes.json"), "utf8")) : null;
 console.log(`\n==================== できました（${Math.round((Date.now() - t0) / 1000)} 秒）。まだ公開していません`);
 if(chg) console.log(`変わったタスク: 新 ${chg.added.length}・変更 ${chg.changed.length}・削除 ${chg.removed.length}（${chg.label || "ラベルなし"}）→ /ja/tasks/changes/ と /tasks/changes/`);
+if(storyTlMiss) console.log("ストーリーの説明: 訳の無い文がある（上の 4c. の一覧。tools/story-l10n/<言語>.json に足して gen-story-l10n.mjs をもう一度。足すまでは英語のまま出る）");
 if(keyNews) console.log("鍵の表: 増えた・変わった鍵の読み仮名を、上の 4. の一覧で確かめる（外れていたら tools/key-yomi.json の fix に足して gen-keys.mjs をもう一度）");
 console.log(`公開の前にすること:
   - 必要ならツールの「お知らせ」（NEWS）を 10 言語で足す（日付は公開の日。足したら gen-en.mjs をもう一度）
-  - 「公開」と言われたら: git add -A index.html lang-*.js en de es pt pl ru tr ko zh sitemap.xml tasks ja data-snapshot.js data-snapshot-pve.js tools
+  - 「公開」と言われたら: git add -A index.html lang-*.js en de es pt pl ru tr ko zh sitemap.xml tasks ja data-snapshot.js data-snapshot-pve.js tools story-l10n
     → 本名などが入っていないか確かめて commit・push → node checks/run-all.mjs --live → node tools/indexnow.mjs`);
