@@ -1090,7 +1090,7 @@ const STR = {
 <li>地図の絵が新しいレイアウトと違う（例: Lighthouse）: 地図の絵は tarkov.dev が更新するまで古いままです。地図の上にお知らせが出ます。</li>
 <li>タスク名・アイテム名・マップ名・脱出地点名は、ゲームの表記どおり英語で表示します。</li>
 <li>目標の説明が日本語のとき、末尾に <b>※訳</b> が付いているものは、tarkov.dev に日本語訳が無いため、このツールで補った訳です（誤訳があるかもしれません。おかしい点は「ご意見・要望」から教えてください）。</li>
-<li><b>アクセスの集計</b>: 改善の参考にするため、訪問数と「どの機能が何回使われたか」「何分くらい開かれたか」だけを、匿名で数えています（GoatCounter・Cookieなし）。選んだタスクの名前、進捗、入力した文字は送りません。</li>
+<li><b>アクセスの集計</b>: 改善の参考にするため、訪問数と「どの機能が何回使われたか」「何分くらい開かれたか」「読み込みに何秒くらいかかったか」だけを、匿名で数えています（GoatCounter・Cookieなし）。選んだタスクの名前、進捗、入力した文字は送りません。</li>
 <li>欲しい機能・不具合・ご意見は、地図の上（マップ切替タブの右端）の「💬 ご意見・要望を送る」ボタン（またはこのウィンドウ下のボタン）から送れます。</li>
 </ul></div></details>
 
@@ -1393,7 +1393,7 @@ const STR = {
 <li>Map is black: the image server is busy — wait a moment and reload.</li>
 <li>Map art doesn't match the new layout (e.g. Lighthouse): map art stays old until tarkov.dev updates it; a notice appears above the map.</li>
 <li>Task, item, map and extract names are shown in English exactly as in the game.</li>
-<li><b>Analytics</b>: to guide improvements, we anonymously count only visits, how many times each feature is used, and roughly how long the page stays open (GoatCounter, no cookies). Names of the tasks you select, your progress and anything you type are never sent.</li>
+<li><b>Analytics</b>: to guide improvements, we anonymously count only visits, how many times each feature is used, roughly how long the page stays open and how long it took to load (GoatCounter, no cookies). Names of the tasks you select, your progress and anything you type are never sent.</li>
 <li>Feature requests, bugs and feedback can be sent with the "💬 Send feedback / request" button at the right end of the map tabs (or the button at the bottom of this window).</li>
 </ul></div></details>
 
@@ -1543,6 +1543,7 @@ else { track("load/mode/" + MODE); track("load/lang/" + LANG); }
   setInterval(() => {
     if(document.hidden) return; sec += 10;
     if(marks[sec]) track(marks[sec]);
+    if(sec === 30) trackNew("30s"); if(sec === 120) trackNew("2min");   // 初めて来た人が、どのくらい見ていたか（12/4〜）
     if(sec === 300 && VISIT_NEW) track("use/new-5min");   // 初めて来た人が 5 分以上使ったか（11/28）
     if(sec >= 1800 && sec % 60 === 0) askTick();   // 30 分たったら、長く使っている人に一言のお願い（1 回だけ）
   }, 10000);
@@ -1573,6 +1574,20 @@ const DAYS_KEY = "eft_qm_days_v1", ASK_KEY = "eft_qm_ask_v1";   // 使った日�
   const today = new Date().toDateString(), dv = JSON.parse(localStorage.getItem(DAYS_KEY) || "{}");
   if(dv.d !== today) localStorage.setItem(DAYS_KEY, JSON.stringify({ d: today, n: (+dv.n || 0) + 1 }));
 }catch(e){} })();
+/* 初めて来た人が、どこまで進んだか（12/4〜）: 初めての人の、その訪問のあいだだけ、それぞれ 1 回だけ送る（区分だけ。何を選んだか・入力した文字は送らない）
+   use/new-dev-phone|pc（画面の幅）→ use/new-ready-3s|10s|30s|slow（地図が出るまで）か use/new-loadfail（データが読めなかった）
+   → use/new-touch（どこかに触った）→ use/new-guide-start（説明の「はじめる」）・use/new-help（使い方）
+   → use/new-filter（トレーダー・マップで絞った）・use/new-search（タスク名で探した）・use/new-picker（スマホの「タスクを選ぶ」）・use/new-maptab（マップを替えた）・use/new-map（地図に触った）
+   → use/new-select（タスクを選んだ。11/28〜）。見ていた時間: use/new-30s・use/new-2min・use/new-5min（11/28〜） */
+function trackNew(step){ if(VISIT_NEW) trackOnce("use/new-" + step); }
+if(VISIT_NEW){
+  trackNew("dev-" + (matchMedia("(max-width:820px)").matches ? "phone" : "pc"));
+  const touched = () => trackNew("touch");
+  addEventListener("pointerdown", touched, { capture: true, once: true });
+  addEventListener("keydown", touched, { capture: true, once: true });
+  const mapEl = document.getElementById("map");
+  if(mapEl) for(const ev of ["pointerdown", "wheel"]) mapEl.addEventListener(ev, () => trackNew("map"), { passive: true, once: true });
+}
 /* 長く使っている人への一言のお願い（11/28）: 熱心に使っている人の声を聞くため。
    出すのは「3 日以上使った人、または 14 日以上前から使っている人」が、今回 30 分以上開いているときに 1 回だけ。
    送る・閉じる・無視のどれでも二度と出さない。配信用の表示・ほかの窓が開いているときは出さない
@@ -2679,6 +2694,7 @@ function renderTabs(){
     if(counts[md.n]) b.innerHTML += ` <span class="badge">${counts[md.n]}</span>`;
     if(stc[md.n]) b.innerHTML += ` <span class="badge sbadge">📖${stc[md.n]}</span>`;
     b.onclick = () => {
+      trackNew("maptab");
       document.getElementById("app").classList.remove("sb-open");
       curMap = md.n; localStorage.setItem(MAP_KEY, curMap);
       loadMap(); renderTabs();
@@ -2696,7 +2712,7 @@ function questRow(t, chip){
   cb.type = "checkbox"; cb.checked = selected.has(t.id);
   cb.onchange = () => {
     cb.checked ? selected.add(t.id) : selected.delete(t.id);
-    if(cb.checked){ track("use/select-task"); if(VISIT_NEW) trackOnce("use/new-select"); }   // 初めて来た人がタスクを選んだか（11/28）
+    if(cb.checked){ track("use/select-task"); trackNew("select"); }   // 初めて来た人がタスクを選んだか（11/28）
     saveSel(); renderTabs(); refreshFloors(); renderLegend(); renderPrep(); updateSelInfo();
     renderQuestList();
   };
@@ -4420,7 +4436,7 @@ async function init(){
           setDataInfo(snapTs, true);
           usedCache = true;
         }else{
-          showOverlay(true, T("fetchFailed", e.message));
+          showOverlay(true, T("fetchFailed", e.message)); trackNew("loadfail");
           return;
         }
       }
@@ -4449,6 +4465,7 @@ async function init(){
   }
   await loadMap();
   showOverlay(false);
+  { const ms = performance.now(); trackNew("ready-" + (ms < 3000 ? "3s" : ms < 10000 ? "10s" : ms < 30000 ? "30s" : "slow")); }   // 初めて来た人: 開いてから地図が出るまで（12/4〜）
   // タスクページ(/tasks/…)の「地図で見る」から来た場合: そのタスクを選んで、地図をそのピンへ
   const tl = (location.hash || "").match(/[#&]task=([0-9a-f]{24})/);
   if(tl){
@@ -4481,6 +4498,21 @@ async function init(){
       await focusKey(ids[0]);
     }
   }
+  // ストーリー章のページ（/tasks/story/…）から来た場合（12/4〜）: #story=章 → その章を地図に出す。#story=章/目標id/マップ（目標の横のマップ名）→ その目標の場所へ
+  const sl = (location.hash || "").match(/[#&]story=([a-z0-9-]+)(?:\/([0-9a-f]{24})\/([a-z0-9-]+))?/);
+  if(sl){
+    try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+    const c = STORY && STORY.chapters.find(x => x.id === sl[1]);
+    if(c){
+      track("use/story-link");
+      document.getElementById("guide").classList.add("hidden");   // 今回だけ説明を出さずに地図を見せる
+      storyOpen.add(c.id);
+      const ss = document.getElementById("storySect"); if(ss) ss.open = true;
+      if(sl[2]) await focusStory(sl[2], canonMap(sl[3]));
+      else { storyOn.delete(c.id); await storyToggle(c.id); }   // もう出していた章も、消さずに出し直す
+      renderStory();
+    }   // 知らない章（名前が変わったなど）は何もしない（ふつうに開く）
+  }
 }
 
 function setDataInfo(ts, stale){
@@ -4500,7 +4532,7 @@ document.getElementById("refresh").onclick = async () => {
     alert(T("fetchFailedAlert", e.message));
   }finally{ showOverlay(false); }
 };
-document.getElementById("search").oninput = () => renderQuestList();
+document.getElementById("search").oninput = () => { trackNew("search"); renderQuestList(); };
 // 鍵の場所: 打っている途中（変換前のひらがな）でも候補を出す。Enter で一番上の鍵を選ぶ（変換の確定の Enter は除く）
 document.getElementById("keyq").addEventListener("input", e => { keyQuery = e.target.value; if(keyQuery.trim()) trackOnce("use/key-search"); renderKeys(); });
 document.getElementById("keyq").addEventListener("keydown", e => {
@@ -4508,8 +4540,8 @@ document.getElementById("keyq").addEventListener("keydown", e => {
   const k = keySearch(keyQuery).find(x => x.locks.length);
   if(k){ e.preventDefault(); keyAdd(k.id, "search"); }
 });
-document.getElementById("traderSel").onchange = (e) => { opts.trader = e.target.value; saveOpts(); renderQuestList(); };
-document.getElementById("mapSel").onchange = (e) => { opts.mapFilter = e.target.value; saveOpts(); renderQuestList(); renderPrep(); };
+document.getElementById("traderSel").onchange = (e) => { trackNew("filter"); opts.trader = e.target.value; saveOpts(); renderQuestList(); };
+document.getElementById("mapSel").onchange = (e) => { trackNew("filter"); opts.mapFilter = e.target.value; saveOpts(); renderQuestList(); renderPrep(); };
 document.getElementById("selnone").onclick = () => {
   selected.clear(); saveSel(); renderTabs(); renderQuestList(); refreshFloors(); renderLegend(); renderPrep(); updateSelInfo();
 };
@@ -4551,6 +4583,7 @@ document.getElementById("opt_route").addEventListener("change", e => { if(e.targ
 document.getElementById("ttdlg").addEventListener("click", e => { if(e.target.closest && e.target.closest("a[href*='tarkovtracker.org']")) trackOnce("use/tt-import-link"); });
 // 使い方ダイアログ
 document.getElementById("helpBtn").onclick = () => {
+  trackNew("help");
   const dlg = document.getElementById("helpdlg");
   if(typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
 };
@@ -4718,6 +4751,7 @@ document.getElementById("sbShade").onclick = closeDrawer;
 document.getElementById("sbClose").onclick = closeDrawer;
 // スマホ: メニューを開いて「タスクを選ぶ」の欄まで送る
 function openPicker(){
+  trackNew("picker");
   appEl.classList.add("sb-open");
   setTimeout(() => { try{ document.getElementById("picker").scrollIntoView({ block:"start" }); }catch(e){} }, 220);
 }
@@ -4765,6 +4799,7 @@ for(const [id, key, dflt] of [["filtSect", "eft_qm_filt_open_v1", true], ["setti
   s.addEventListener("toggle", () => lsSet(key, s.open ? "1" : "0"));
 }
 document.getElementById("guideclose").onclick = () => {
+  trackNew("guide-start");
   document.getElementById("guide").classList.add("hidden");
   try{ localStorage.setItem(GUIDE_KEY, "1"); }catch(e){}
 };

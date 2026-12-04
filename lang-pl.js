@@ -217,7 +217,7 @@
 <li>Mapa jest czarna: serwer obrazów jest zajęty — poczekaj chwilę i przeładuj.</li>
 <li>Grafika mapy nie zgadza się z nowym układem (np. Lighthouse): grafika zostaje stara, dopóki tarkov.dev jej nie zaktualizuje; nad mapą pojawia się informacja.</li>
 <li>Nazwy zadań, przedmiotów, map i wyjść są po polsku, jak w grze (tłumaczenie tarkov.dev; gdzie go brak — po angielsku).</li>
-<li><b>Statystyki</b>: aby wiedzieć, co ulepszać, anonimowo liczymy tylko wizyty, ile razy użyto każdej funkcji i mniej więcej jak długo strona jest otwarta (GoatCounter, bez ciasteczek). Nazwy wybranych zadań, twój postęp i to, co wpisujesz, nigdy nie są wysyłane.</li>
+<li><b>Statystyki</b>: aby wiedzieć, co ulepszać, anonimowo liczymy tylko wizyty, ile razy użyto każdej funkcji, mniej więcej jak długo strona jest otwarta i jak długo się ładowała (GoatCounter, bez ciasteczek). Nazwy wybranych zadań, twój postęp i to, co wpisujesz, nigdy nie są wysyłane.</li>
 <li>Prośby o funkcje, błędy i opinie możesz wysłać przyciskiem „💬 Wyślij opinię / prośbę” na prawym końcu kart map (albo przyciskiem na dole tego okna).</li>
 </ul></div></details>
 

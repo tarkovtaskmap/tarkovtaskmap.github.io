@@ -216,7 +216,7 @@
 <li>Mapa preto: o servidor de imagens está ocupado — espere um pouco e recarregue.</li>
 <li>A arte do mapa não bate com o layout novo (ex.: Lighthouse): a arte fica antiga até o tarkov.dev atualizar; aparece um aviso acima do mapa.</li>
 <li>Os nomes de tarefas, itens, mapas e extrações aparecem em português, como no jogo (tradução do tarkov.dev; onde não há tradução, em inglês).</li>
-<li><b>Estatísticas</b>: para saber o que melhorar, contamos de forma anônima só as visitas, quantas vezes cada recurso é usado e mais ou menos quanto tempo a página fica aberta (GoatCounter, sem cookies). Os nomes das tarefas que você escolhe, seu progresso e o que você digita nunca são enviados.</li>
+<li><b>Estatísticas</b>: para saber o que melhorar, contamos de forma anônima só as visitas, quantas vezes cada recurso é usado, mais ou menos quanto tempo a página fica aberta e quanto tempo levou para carregar (GoatCounter, sem cookies). Os nomes das tarefas que você escolhe, seu progresso e o que você digita nunca são enviados.</li>
 <li>Pedidos de recursos, bugs e feedback podem ser enviados pelo botão “💬 Enviar feedback / pedido” no fim das abas de mapa (ou pelo botão no fim desta janela).</li>
 </ul></div></details>
 

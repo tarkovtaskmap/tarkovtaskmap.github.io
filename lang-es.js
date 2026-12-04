@@ -216,7 +216,7 @@
 <li>El mapa se ve negro: el servidor de imágenes está saturado — espera un poco y recarga.</li>
 <li>El gráfico del mapa no coincide con el nuevo diseño (p. ej. Lighthouse): el gráfico seguirá siendo el antiguo hasta que tarkov.dev lo actualice; aparece un aviso encima del mapa.</li>
 <li>Los nombres de misiones, objetos, mapas y extracciones aparecen en español, como en el juego (traducción de tarkov.dev; donde no la hay, en inglés).</li>
-<li><b>Estadísticas</b>: para saber qué mejorar, contamos de forma anónima solo las visitas, cuántas veces se usa cada función y aproximadamente cuánto tiempo está abierta la página (GoatCounter, sin cookies). Los nombres de las misiones que eliges, tu progreso y lo que escribes nunca se envían.</li>
+<li><b>Estadísticas</b>: para saber qué mejorar, contamos de forma anónima solo las visitas, cuántas veces se usa cada función, aproximadamente cuánto tiempo está abierta la página y cuánto tardó en cargar (GoatCounter, sin cookies). Los nombres de las misiones que eliges, tu progreso y lo que escribes nunca se envían.</li>
 <li>Puedes enviar peticiones, errores y comentarios con el botón «💬 Enviar comentario / petición» a la derecha, al final de las pestañas de mapas (o con el botón de abajo de esta ventana).</li>
 </ul></div></details>
 

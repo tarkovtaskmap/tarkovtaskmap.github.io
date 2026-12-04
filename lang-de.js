@@ -216,7 +216,7 @@
 <li>Karte ist schwarz: der Bildserver ist ausgelastet — kurz warten und neu laden.</li>
 <li>Kartengrafik passt nicht zum neuen Layout (z. B. Lighthouse): die Grafik bleibt alt, bis tarkov.dev sie aktualisiert; über der Karte erscheint ein Hinweis.</li>
 <li>Namen von Aufgaben, Gegenständen, Karten und Extraktionen erscheinen auf Deutsch, wie im Spiel (Übersetzung von tarkov.dev; wo keine vorhanden ist, auf Englisch).</li>
-<li><b>Statistik</b>: um zu sehen, was verbessert werden sollte, zählen wir anonym nur Besuche, wie oft jede Funktion genutzt wird und ungefähr wie lange die Seite offen ist (GoatCounter, ohne Cookies). Namen der Aufgaben, die du wählst, dein Fortschritt und alles, was du eintippst, werden nie gesendet.</li>
+<li><b>Statistik</b>: um zu sehen, was verbessert werden sollte, zählen wir anonym nur Besuche, wie oft jede Funktion genutzt wird, ungefähr wie lange die Seite offen ist und wie lange sie zum Laden brauchte (GoatCounter, ohne Cookies). Namen der Aufgaben, die du wählst, dein Fortschritt und alles, was du eintippst, werden nie gesendet.</li>
 <li>Funktionswünsche, Fehler und Feedback kannst du über den Button „💬 Feedback / Wunsch senden“ rechts am Ende der Karten-Tabs schicken (oder über den Button unten in diesem Fenster).</li>
 </ul></div></details>
 

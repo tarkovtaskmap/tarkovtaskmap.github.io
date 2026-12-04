@@ -2,6 +2,7 @@
 //   英語: tasks/<slug>/index.html と tasks/index.html
 //   日本語: ja/tasks/<slug>/index.html と ja/tasks/index.html（目標はツールと同じ日本語訳。名前は英語のゲーム表記）
 //   マップ別: tasks/map/<マップ>/（11/23）・納品アイテム: tasks/items/（11/28）・パッチで変わったタスク: tasks/changes/（tools/changes.json があるときだけ。11/28）
+//   ストーリー章: tasks/story/ と tasks/story/<章>/（12/4〜。章・目標は同梱データ data-snapshot.js、場所は index.html の STORY_PINS、日本語は tools/story-l10n/ja.json）
 // データはツール本体と同じ json.tarkov.dev（PvP）。sitemap.xml もここで作り直す。
 // 使い方: node tools/gen-tasks.mjs   ※ 公開前に gen-en.mjs と一緒に実行する（tasks/ ja/ sitemap.xml を直接編集しない）
 //         公開して反映されたら node tools/indexnow.mjs で検索エンジンに知らせる
@@ -35,7 +36,16 @@ const itemName = (id, L) => isJa(L) && has(ija, id + " Name") ? ija[id + " Name"
 const QI = rawT.questItems || {};
 const qiName = (id, L) => { const q = QI[id]; const k = q && q.name; if(isJa(L) && has(ja, k)) return ja[k]; return has(ien, k) ? ien[k] : (has(en, k) ? en[k] : itemName(id, L)); };
 // ツールにある地図（マップ別ページの「地図で開く」は、ツールにある地図だけ）
-const TOOL_MAPS = new Set([...fs.readFileSync(path.join(root, "index.html"), "utf8").matchAll(/^\s*\{n:"([a-z0-9-]+)"/gm)].map(m => m[1]));
+const IDX = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const TOOL_MAPS = new Set([...IDX.matchAll(/^\s*\{n:"([a-z0-9-]+)"/gm)].map(m => m[1]));
+// ストーリー章（12/4〜）: 章と目標は同梱データ（data-snapshot.js。tarkov.dev には無い）、目標の場所と補足は index.html の STORY_PINS・STORY_HINT、
+// 日本語の説明はツールと同じ訳（tools/story-l10n/ja.json。英語の文がキー。訳が無い文は英語のまま）
+const snapW = {}; new Function("window", fs.readFileSync(path.join(root, "data-snapshot.js"), "utf8"))(snapW);
+const STORY = (snapW.__EFT_SNAPSHOT__ && snapW.__EFT_SNAPSHOT__.data && snapW.__EFT_SNAPSHOT__.data.story) || { chapters: [], taskReqs: {} };
+const idxConst = name => { const m = IDX.match(new RegExp("^const " + name + " = (\\{.*\\});\\s*$", "m")); return m ? JSON.parse(m[1]) : {}; };
+const STORY_PINS = idxConst("STORY_PINS"), STORY_HINT = idxConst("STORY_HINT");
+const STORY_JA = JSON.parse(fs.readFileSync(path.join(root, "tools", "story-l10n", "ja.json"), "utf8"));
+const HAS_STORY = STORY.chapters.length > 0;
 // パッチで変わったタスク（tools/gen-changes.mjs が書く。無ければページを作らない）
 const CHG_FILE = path.join(root, "tools", "changes.json");
 const CHG = fs.existsSync(CHG_FILE) ? JSON.parse(fs.readFileSync(CHG_FILE, "utf8")) : null;
@@ -122,6 +132,22 @@ const LANGS = {
       objChanged: () => `Objective changed: ${esc(i.en)}${i.countFrom !== i.countTo ? ` (count ${i.countFrom} → ${i.countTo})` : ""}${whatTxt(i, { text:"wording", items:"items", maps:"location", fir:"FIR", optional:"optional", type:"type" }, "changed: ", ", ")}`,
       keys: () => "Keys needed changed",
     }[i.k] || (() => esc(i.k)))(),
+    // ストーリー章のページ（12/4〜）
+    navStory: "Story", sNav: "📖 Story chapters: objectives & locations", crumbStory: "Story chapters", stText: o => o.text,
+    sIdxTitle: "Escape from Tarkov story chapters: all objectives & locations | Tarkov Task Map",
+    sIdxDesc: (n, o) => `All ${n} Escape from Tarkov story chapters with their ${o} objectives and the maps where they happen. Put a chapter's unfinished objectives on the interactive map.`,
+    sIdxH1: "Escape from Tarkov story chapters",
+    sIdxLead: (n, o, p) => `${n} chapters, ${o} objectives. ${p} objectives have a known spot: open a chapter on the map to see them as 📖 pins.`,
+    sTitle: c => `${c.name} — Escape from Tarkov story chapter: objectives & locations | Tarkov Task Map`,
+    sDesc: (c, n, maps) => `All ${n} objectives of the ${c.name} story chapter in Escape from Tarkov, in order${maps ? ` (${maps})` : ""}, with the maps where they happen. Put the unfinished ones on the interactive map.`,
+    sH1: c => `${c.name} (story chapter)`,
+    sLead: (n, main, opt, p, maps) => `Escape from Tarkov story chapter · ${n} objectives (${main} main, ${opt} optional) · ${p} with a known spot${maps ? " · " + maps : ""}`,
+    sCta: "🗺️ Show this chapter on the map",
+    sCtaNote: "Opens Tarkov Task Map with this chapter's unfinished objectives as 📖 pins (the map and floor switch for you). Tick objectives off as you go; your progress stays in your browser.",
+    sObjs: "Objectives", sOnMap: mn => `Show this objective on the map (${mn})`,
+    sTasks: "Trader tasks that need this chapter", sAll: "All story chapters", sCount: (n, p) => `${n} objectives · ${p} with a spot`,
+    sNote: "Spots are approximate community data (there are no official positions). Objectives without a fixed place, such as talking to a trader or handing in items, have no map name.",
+    sTr: "", tStory: "Story objectives needed",
   },
   ja: {
     dir: "ja/tasks", base: "/ja/tasks/", html: "ja", objText: o => tJA(o.description),
@@ -180,13 +206,30 @@ const LANGS = {
         keys: () => "必要な鍵が変わった",
       }[i.k] || (() => esc(i.k)))();
     },
+    // ストーリー章のページ（12/4〜）。章の名前はツールと同じ英語のまま
+    navStory: "ストーリー", sNav: "📖 ストーリー章の目標と場所", crumbStory: "ストーリー", stText: o => STORY_JA[o.text] || o.text,
+    sIdxTitle: "タルコフ ストーリー攻略：全章の目標と場所｜タルコフ タスクマップ",
+    sIdxDesc: (n, o) => `Escape from Tarkov（タルコフ）のストーリー全 ${n} 章の目標 ${o} 件と、目標のあるマップの一覧。章ごとに、まだ終わっていない目標の場所を地図に出せます。`,
+    sIdxH1: "タルコフ ストーリー全章の目標と場所",
+    sIdxLead: (n, o, p) => `全 ${n} 章・目標 ${o} 件。場所がわかっている目標は ${p} 件で、章を地図で開くと 📖 の印で出ます。`,
+    sTitle: c => `タルコフ ストーリー「${c.name}」攻略：目標と場所｜タルコフ タスクマップ`,
+    sDesc: (c, n, maps) => `Escape from Tarkov（タルコフ）のストーリー章「${c.name}」の目標 ${n} 件を順に一覧${maps ? `（${maps}）` : ""}。目標のあるマップがわかり、まだ終わっていない目標の場所を地図に出せます。`,
+    sH1: c => `ストーリー「${c.name}」の目標と場所`,
+    sLead: (n, main, opt, p, maps) => `ストーリー章 · 目標 ${n} 件（メイン ${main}・任意 ${opt}） · 場所のある目標 ${p} 件${maps ? " · " + maps : ""}`,
+    sCta: "🗺️ この章を地図で見る",
+    sCtaNote: "タルコフ タスクマップで、この章のまだ終わっていない目標を 📖 の印で地図に出します（マップと階も切り替わります）。目標はチェックで完了にでき、進み具合はこのブラウザに保存されます。",
+    sObjs: "目標", sOnMap: mn => `この目標を地図で見る（${mn}）`,
+    sTasks: "この章が条件のトレーダーのタスク", sAll: "ストーリーの全章", sCount: (n, p) => `目標 ${n} 件・場所のある目標 ${p} 件`,
+    sNote: "場所はコミュニティのデータで、おおよその位置です（公式の位置データはありません）。トレーダーと話す・アイテムを渡すなど、場所の決まっていない目標にはマップ名がありません。",
+    sTr: "目標の説明は、このツールが英語から訳したものです（ゲーム内の言葉と違うことがあります）。説明にマウスを重ねると英語の原文が出ます。",
+    tStory: "必要なストーリーの目標",
   },
 };
 
 // --- タスクを整える ---
 const tasks = Object.values(rawT.tasks).map(t => ({ raw:t, id:t.id, name:tEN(t.name) || t.id, trader:trName(t.trader), lvl:t.minPlayerLevel || 0, kappa:!!t.kappaRequired, lk:!!t.lightkeeperRequired }))
   .filter(t => t.name && t.name !== t.id);
-const used = new Set(["map", "items", "changes"]);   // 特別なページのフォルダ名（下の SPECIAL と同じ）はタスクに使わない
+const used = new Set(["map", "items", "changes", "story"]);   // 特別なページのフォルダ名（下の SPECIAL と同じ）はタスクに使わない
 for(const t of tasks){
   let s = slugOf(t.raw.normalizedName) || slugOf(t.name) || t.id;
   if(used.has(s)) s += "-" + t.id.slice(-4);
@@ -262,6 +305,20 @@ function rewardsOf(L, t){
   return out;
 }
 const link = (L, t) => `<a href="${L.base}${t.slug}/">${esc(t.name)}</a>`;
+// --- ストーリー章（12/4〜） ---
+const storyHref = (L, cid) => `${L.base}story/${cid}/`;
+// 目標の場所: ツールにある地図だけ。マップごとの数
+const storyMaps = o => { const m = new Map(); for(const p of (STORY_PINS[o.id] || [])) if(TOOL_MAPS.has(p[0]) && mapNameByNN[p[0]]) m.set(p[0], (m.get(p[0]) || 0) + 1); return m; };
+const storyText = (L, o) => { const tx = L.stText(o); return tx !== o.text ? `<span title="${esc(o.text)}">${esc(tx)}</span>` : esc(tx); };
+const chapterMaps = c => MAP_ORDER.filter(nn => c.objectives.some(o => storyMaps(o).has(nn)));
+// タスクのページの「必要なストーリーの目標」（Boreas の目標が条件のタスクなど）
+function storyReqHtml(L, t){
+  const rs = (HAS_STORY && STORY.taskReqs && STORY.taskReqs[t.id]) || [];
+  if(!rs.length) return "";
+  return `<h2>${L.tStory}</h2>
+<ul>${rs.map(r => `<li>📖 <a href="${storyHref(L, r.chapter)}">${esc(r.chapterName)}</a>: ${storyText(L, { text: r.text })}</li>`).join("")}</ul>
+`;
+}
 const head = (L, { title, desc, url, alt, jsonld }) => `<!DOCTYPE html>
 ${MARK}
 <html lang="${L.html}">
@@ -287,7 +344,7 @@ ${MARK}
 <script data-goatcounter="https://tarkovtaskmap.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-<header class="top"><a class="brand" href="${L.toolHref}">🗺️ Tarkov Task Map</a><nav><a href="${L.base}">${L.navAll}</a><a href="${L.base}items/">${L.navItems}</a><a href="${L.toolHref}">${L.navTool}</a><a href="${L === LANGS.en ? alt.ja : alt.en}" hreflang="${L === LANGS.en ? "ja" : "en"}">${L.otherLang}</a></nav></header>
+<header class="top"><a class="brand" href="${L.toolHref}">🗺️ Tarkov Task Map</a><nav><a href="${L.base}">${L.navAll}</a><a href="${L.base}items/">${L.navItems}</a>${HAS_STORY ? `<a href="${L.base}story/">${L.navStory}</a>` : ""}<a href="${L.toolHref}">${L.navTool}</a><a href="${L === LANGS.en ? alt.ja : alt.en}" hreflang="${L === LANGS.en ? "ja" : "en"}">${L.otherLang}</a></nav></header>
 <main>`;
 const foot = L => `</main>
 <footer>
@@ -300,7 +357,7 @@ const crumbs = items => ({ "@context":"https://schema.org", "@type":"BreadcrumbL
 const urlOf = (lang, slug) => SITE + LANGS[lang].base.slice(1) + (slug ? slug + "/" : "");
 
 // タスクの名前と重ならない、特別なページのフォルダ（タスクに同じ名前ができたら、タスクの方に -id を付ける）
-const SPECIAL = ["map", "items", "changes"];
+const SPECIAL = ["map", "items", "changes", "story"];
 // 古いページの片付け（このスクリプトが作ったものだけ）
 function cleanDir(dir){
   let removed = 0;
@@ -377,7 +434,7 @@ ${keys.length ? `<h2>${L.hKeys}</h2>\n<ul>${keys.map(k => `<li>${esc(k.name)}${k
 ${prev.length ? `<h2>${L.hPrev}</h2>\n<ul>${prev.map(p => `<li>${link(L, p)} <span class="muted">(${esc(p.trader)})</span></li>`).join("")}</ul>` : ""}
 ${next.length ? `<h2>${L.hNext}</h2>\n<ul>${next.map(p => `<li>${link(L, p)} <span class="muted">(${esc(p.trader)})</span></li>`).join("")}</ul>` : ""}
 ${fails.length ? `<h2>${L.hFail}</h2>\n<ul>${fails.map(p => `<li>${L.fail(link(L, p))}</li>`).join("")}</ul>` : ""}
-${rewards.length ? `<h2>${L.hRew}</h2>\n<ul>${rewards.map(r => `<li>${r}</li>`).join("")}</ul>` : ""}
+${storyReqHtml(L, t)}${rewards.length ? `<h2>${L.hRew}</h2>\n<ul>${rewards.map(r => `<li>${r}</li>`).join("")}</ul>` : ""}
 ${t.raw.wikiLink ? `<p class="muted small">${L.moreDetails} <a href="${esc(t.raw.wikiLink)}" rel="noopener">wiki ↗</a> · <a href="https://tarkov.dev/task/${esc(t.raw.normalizedName || t.slug)}" rel="noopener">tarkov.dev ↗</a></p>` : ""}
 <p><a class="cta" href="/#task=${t.id}">${L.cta}</a></p>
 ` + foot(L);
@@ -402,7 +459,8 @@ ${t.raw.wikiLink ? `<p class="muted small">${L.moreDetails} <a href="${esc(t.raw
 ${CHG ? `<p class="news"><a href="${L.base}changes/">${L.cBanner(CHG)}</a></p>\n` : ""}<h2>${L.hMaps}</h2>
 <nav class="jump maps">${mapList.map(nn => `<a href="${mapHref(L, nn)}">${esc(L.mName(nn))} <span class="muted">(${mapTasks[nn].length})</span></a>`).join("")}</nav>
 <p><a href="${L.base}items/">${L.iNav}</a> <span class="muted">(${giveList.length})</span></p>
-<input id="q" type="search" placeholder="${L.search}" aria-label="${L.search}" />
+${HAS_STORY ? `<p><a href="${L.base}story/">${L.sNav}</a> <span class="muted">(${STORY.chapters.length})</span></p>
+` : ""}<input id="q" type="search" placeholder="${L.search}" aria-label="${L.search}" />
 <nav class="jump">${traders.map(tr => `<a href="#${slugOf(tr)}">${esc(tr)}</a>`).join("")}</nav>
 ${traders.map(tr => `<section id="${slugOf(tr)}"><h2>${esc(tr)} <span class="muted">(${groups[tr].length})</span></h2>
 <ul class="tlist">${groups[tr].slice().sort(byLvlName).map(t => `<li data-s="${esc((t.name + " " + taskMaps(t).join(" ")).toLowerCase())}">${link(L, t)} <span class="muted">${L.lv} ${t.lvl || 1} · ${esc(taskMaps(t).join(", ") || L.any)}${t.kappa ? " · ★" : ""}</span></li>`).join("\n")}</ul></section>`).join("\n")}
@@ -520,7 +578,66 @@ document.getElementById("q").addEventListener("input", function(){
     fs.mkdirSync(chgDir, { recursive:true });
     fs.writeFileSync(chgIdx, html);
   }else if(fs.existsSync(chgIdx) && fs.readFileSync(chgIdx, "utf8").includes(MARK)) fs.rmSync(chgDir, { recursive:true });
-  report.push(`${lang}: ${written} ページ（削除 ${removed}）・マップ別 ${mapList.length}・納品アイテム ${giveList.length}+${plantList.length}${CHG ? "・変わったタスク" : ""}`);
+
+  // --- ストーリー章（/tasks/story/ と /tasks/story/<章>/）（12/4〜）: 章ごとの目標を順に。場所のマップ名（押すとツールでその場所へ）・補足・この章が条件のタスク ---
+  const storyRoot = path.join(outDir, "story");
+  if(HAS_STORY){
+    fs.mkdirSync(storyRoot, { recursive:true });
+    const reqBy = {};   // 章 → [{ t, texts }]
+    for(const [tid, rs] of Object.entries(STORY.taskReqs || {})){
+      const t = byId[tid]; if(!t) continue;
+      for(const r of rs){ const a = reqBy[r.chapter] = reqBy[r.chapter] || []; let x = a.find(y => y.t === t); if(!x){ x = { t, texts: [] }; a.push(x); } x.texts.push(r.text); }
+    }
+    const stat = c => ({ n: c.objectives.length, main: c.objectives.filter(o => o.type !== "optional").length, opt: c.objectives.filter(o => o.type === "optional").length,
+      p: c.objectives.filter(o => storyMaps(o).size).length, maps: chapterMaps(c) });
+    const allN = STORY.chapters.reduce((s, c) => s + c.objectives.length, 0), allP = STORY.chapters.reduce((s, c) => s + stat(c).p, 0);
+    const mapsHtml = s => mapLinks(L, s.maps.map(nn => mapNameByNN[nn]));
+    const sIdxUrl = urlOf(lang, "story");
+    const sIdx = head(L, { title: L.sIdxTitle, desc: L.sIdxDesc(STORY.chapters.length, allN), url: sIdxUrl, alt: { en: urlOf("en", "story"), ja: urlOf("ja", "story") },
+      jsonld: crumbs([[L.crumbAll, urlOf(lang)], [L.crumbStory, sIdxUrl]]) }) + `
+<p class="crumb"><a href="${L.base}">${L.crumbAll}</a></p>
+<h1>${esc(L.sIdxH1)}</h1>
+<p class="lead">${L.sIdxLead(STORY.chapters.length, allN, allP)}</p>
+<p><a class="cta" href="${L.toolHref}">${L.idxCta}</a></p>
+<ul class="tlist slist">${STORY.chapters.map((c, i) => { const s = stat(c); return `<li>${i + 1}. <a href="${storyHref(L, c.id)}"><b>${esc(c.name)}</b></a> <span class="muted">— ${L.sCount(s.n, s.p)}</span>${s.maps.length ? `<div class="iuses">📍 ${mapsHtml(s)}</div>` : ""}</li>`; }).join("\n")}</ul>
+<p class="muted small">${L.sNote}</p>
+` + foot(L);
+    fs.writeFileSync(path.join(storyRoot, "index.html"), sIdx);
+    for(const c of STORY.chapters){
+      const s = stat(c), url = urlOf(lang, "story/" + c.id);
+      const objHtml = c.objectives.map(o => {
+        const mc = storyMaps(o), h = STORY_HINT[o.id];
+        const chips = [...mc].map(([nn, n]) => `<a class="tag map" href="${L.toolHref}#story=${c.id}/${o.id}/${nn}" title="${esc(L.sOnMap(mapNameByNN[nn]))}">📍${esc(mapNameByNN[nn])}${n > 1 ? " ×" + n : ""}</a>`).join(" ");
+        return `<li>${storyText(L, o)}${o.type === "optional" ? ` <span class="tag">${L.optional}</span>` : ""}${chips ? " " + chips : ""}${h ? `<div class="det">※ ${esc(isJa(L) ? h[1] : h[0])}</div>` : ""}</li>`;
+      }).join("\n");
+      const reqs = (reqBy[c.id] || []).slice().sort((a, b) => trRank(a.t.trader) - trRank(b.t.trader) || byLvlName(a.t, b.t));
+      let desc = L.sDesc(c, s.n, s.maps.map(nn => mapNameByNN[nn]).join(", "));
+      if(desc.length > 300) desc = desc.slice(0, 297) + "…";
+      const cta = `<p><a class="cta" href="${L.toolHref}#story=${c.id}">${L.sCta}</a></p>`;
+      const html = head(L, { title: L.sTitle(c), desc, url, alt: { en: urlOf("en", "story/" + c.id), ja: urlOf("ja", "story/" + c.id) },
+        jsonld: crumbs([[L.crumbAll, urlOf(lang)], [L.crumbStory, sIdxUrl], [c.name, url]]) }) + `
+<p class="crumb"><a href="${L.base}">${L.crumbAll}</a> › <a href="${L.base}story/">${L.crumbStory}</a></p>
+<h1>${esc(L.sH1(c))}</h1>
+<p class="lead">${L.sLead(s.n, s.main, s.opt, s.p, s.maps.length ? mapsHtml(s) : "")}</p>
+${s.p ? `${cta}\n<p class="muted small">${L.sCtaNote}</p>` : `<p><a class="cta" href="${L.toolHref}">${L.idxCta}</a></p>`}
+<h2>${L.sObjs}</h2>
+${L.sTr ? `<p class="muted small">${L.sTr}</p>\n` : ""}<ol class="objs">
+${objHtml}
+</ol>
+${reqs.length ? `<h2>${L.sTasks}</h2>\n<ul>${reqs.map(x => `<li>${link(L, x.t)} <span class="muted">(${esc(x.t.trader)})</span><div class="det">${x.texts.map(tx => storyText(L, { text: tx })).join("<br>")}</div></li>`).join("")}</ul>\n` : ""}<p class="muted small">${L.sNote}</p>
+${c.wiki ? `<p class="muted small">${L.moreDetails} <a href="${esc(c.wiki)}" rel="noopener">wiki ↗</a></p>\n` : ""}${s.p ? cta + "\n" : ""}<h2>${L.sAll}</h2>
+<nav class="jump maps">${STORY.chapters.map(x => x.id === c.id ? `<b>${esc(x.name)}</b>` : `<a href="${storyHref(L, x.id)}">${esc(x.name)}</a>`).join("")}</nav>
+` + foot(L);
+      fs.mkdirSync(path.join(storyRoot, c.id), { recursive:true });
+      fs.writeFileSync(path.join(storyRoot, c.id, "index.html"), html);
+    }
+  }
+  // 無くなった章のページを片付ける（このスクリプトが作ったものだけ）
+  if(fs.existsSync(storyRoot)) for(const d of fs.readdirSync(storyRoot, { withFileTypes:true })){
+    const f = path.join(storyRoot, d.name, "index.html");
+    if(d.isDirectory() && !STORY.chapters.some(c => c.id === d.name) && fs.existsSync(f) && fs.readFileSync(f, "utf8").includes(MARK)) fs.rmSync(path.join(storyRoot, d.name), { recursive:true });
+  }
+  report.push(`${lang}: ${written} ページ（削除 ${removed}）・マップ別 ${mapList.length}・納品アイテム ${giveList.length}+${plantList.length}${CHG ? "・変わったタスク" : ""}・ストーリー ${STORY.chapters.length} 章`);
 }
 
 fs.writeFileSync(path.join(root, "tasks", "style.css"), `/* generated by tools/gen-tasks.mjs */
@@ -572,6 +689,7 @@ const urls = [
   ...mapList.flatMap(nn => [entry(urlOf("en", "map/" + nn), altPair("map/" + nn), "0.7"), entry(urlOf("ja", "map/" + nn), altPair("map/" + nn), "0.7")]),
   entry(urlOf("en", "items"), altPair("items"), "0.7"), entry(urlOf("ja", "items"), altPair("items"), "0.7"),
   ...(CHG ? [entry(urlOf("en", "changes"), altPair("changes"), "0.8"), entry(urlOf("ja", "changes"), altPair("changes"), "0.8")] : []),
+  ...(HAS_STORY ? ["story", ...STORY.chapters.map(c => "story/" + c.id)].flatMap(p => [entry(urlOf("en", p), altPair(p), "0.7"), entry(urlOf("ja", p), altPair(p), "0.7")]) : []),
 ];
 for(const t of tasks.slice().sort((a, b) => a.slug.localeCompare(b.slug))){
   urls.push(entry(urlOf("en", t.slug), altPair(t.slug), "0.6"), entry(urlOf("ja", t.slug), altPair(t.slug), "0.6"));

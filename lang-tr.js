@@ -215,7 +215,7 @@
 <li>Harita siyah görünüyor: görsel sunucusu yoğun — biraz bekleyip sayfayı yenile.</li>
 <li>Harita çizimi yeni düzene uymuyor (ör. Lighthouse): tarkov.dev güncelleyene kadar çizim eski kalır; haritanın üstünde bir uyarı görünür.</li>
 <li>Görev, eşya, harita ve çıkış adları oyundaki gibi Türkçe görünür (tarkov.dev çevirisi; çevirisi olmayanlar — oyunda da olduğu gibi — İngilizce).</li>
-<li><b>İstatistikler</b>: neyin geliştirilmesi gerektiğini görmek için yalnızca ziyaretleri, her özelliğin kaç kez kullanıldığını ve sayfanın yaklaşık ne kadar açık kaldığını anonim olarak sayıyoruz (GoatCounter, çerezsiz). Seçtiğin görevlerin adları, ilerlemen ve yazdığın hiçbir şey gönderilmez.</li>
+<li><b>İstatistikler</b>: neyin geliştirilmesi gerektiğini görmek için yalnızca ziyaretleri, her özelliğin kaç kez kullanıldığını, sayfanın yaklaşık ne kadar açık kaldığını ve ne kadar sürede yüklendiğini anonim olarak sayıyoruz (GoatCounter, çerezsiz). Seçtiğin görevlerin adları, ilerlemen ve yazdığın hiçbir şey gönderilmez.</li>
 <li>Özellik isteklerini, hataları ve görüşlerini harita sekmelerinin sağ ucundaki «💬 Görüş / istek gönder» düğmesinden (ya da bu pencerenin altındaki düğmeden) gönderebilirsin.</li>
 </ul></div></details>
 
