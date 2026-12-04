@@ -1521,12 +1521,24 @@ function applyStaticI18n(){
 }
 applyStaticI18n();
 // 匿名の利用集計(GoatCounter)。「機能が使われた回数」だけを送る。タスク名・進捗・入力した文字は送らない
-const _trackQ = [];
+/* 送る間隔（12/4〜）: GoatCounter は同じ回線から 1 秒に 4 件までしか受け付けず、それより多いと黙って捨てる。
+   開いた直後はページ表示と一緒に 5〜6 件をまとめて送っていたので、後ろの記録（初めての人の画面の区分など）が消えていた。
+   ページ表示の 1 件ぶんを空けて、どの 1 秒を取っても 2 件までになるよう、順番待ちにして送る */
+const _trackQ = [], _trackSent = [];   // _trackSent: 直近 1 秒に送った時刻
+let _trackTimer = 0;
 function trackFlush(){
   try{
     const g = window.goatcounter;
     if(!g || typeof g.count !== "function") return false;
-    while(_trackQ.length){ const p = _trackQ.shift(); g.count({ path:p, title:p, event:true }); }
+    while(_trackQ.length){
+      const now = Date.now();
+      while(_trackSent.length && now - _trackSent[0] >= 1000) _trackSent.shift();
+      if(_trackSent.length >= 2){
+        if(!_trackTimer) _trackTimer = setTimeout(() => { _trackTimer = 0; trackFlush(); }, 1000 - (now - _trackSent[0]) + 30);
+        break;
+      }
+      const p = _trackQ.shift(); _trackSent.push(now); g.count({ path:p, title:p, event:true });
+    }
     return true;
   }catch(e){ return false; }
 }
