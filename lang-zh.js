@@ -11,6 +11,7 @@ window.__STR_ZH__ = {
   layersSection:"显示图层·分享", optTransit:"传送点（地图间移动）",
   hintExitBelow:"※ 撤离点请在上方的「撤离点」栏中选择", optHazard:"危险区域", optLock:"上锁的门",
   optSwitch:"开关", optBoss:"Boss", optSpawn:"刷新点", optIcons:"图标",
+  optLoot:"物资点", loot_safe:"保险箱", loot_pc:"电脑", loot_jacket:"夹克", loot_weapon:"武器和弹药箱", loot_med:"医疗", loot_stash:"藏匿点", loot_tool:"工具箱", loot_cash:"收银机", loot_body:"尸体", loot_other:"包、箱子等", lootHint:"以彩色圆点显示。点击圆点可查看容器名称（数据：tarkov.dev，内容每局不同）。",
   optRoute:"路线编号（①②③…）", shareCreateBtn:"生成分享链接", shareLoadBtn:"读取代码",
   exitSection:"撤离点", hintFactionSelect:"选择本局的出击类型", showAll:"全部显示", hideAll:"全部隐藏",
   exitHint:(shown,total)=>`正在显示 ${shown} / ${total} 个撤离点`, noExitData:"这张地图没有撤离点数据",
@@ -147,7 +148,7 @@ window.__STR_ZH__ = {
 <li><b>标记的颜色和字母</b>：每个任务都有一种颜色和一个字母（A、B、C…），与任务列表中的字母对应。</li>
 <li><b>📍 按钮</b>（每个任务行上）：选中该任务，必要时切换到对应的地图和楼层，并把地图移到它的标记处（标记周围会闪出一圈光环）。</li>
 <li><b>图例</b>：左下角的「图例 ▼」会说明各种符号和颜色。</li>
-<li><b>图层</b>：在「显示图层·分享」中，可开关传送点、危险区域、上锁的门、开关、Boss 和刷新点。</li>
+<li><b>图层</b>：在「显示图层·分享」中，可开关传送点、危险区域、上锁的门、开关、Boss、刷新点和物资点（保险箱、电脑、夹克等）。</li>
 <li><b>路线编号</b>：开启后，标记会按最短路线顺序标上 ①②③…，并用线连起来。本地图上有 2 个以上标记时才会编号；其他楼层的标记也会加入（半透明并带“2F”等标签，点击可切换到该楼层）。巡回顺序也会显示在图例中。</li>
 <li><b>自定义标记</b>：在地图上<b>右键</b>可添加带备注的标记（点击标记可编辑/删除）。</li>
 <li><b>亮度 / 对比度</b>：地图左上角的滑块。</li>
@@ -281,7 +282,7 @@ window.__STR_ZH__ = {
   condWeaponOnly:n=>`仅限指定武器（${n} 种）`, condWearing:"必须穿戴指定装备", condNotWearing:"必须脱下指定装备",
   condTimeRange:(a,b)=>`${a}:00–${b}:00`, condKillCount:n=>`击杀×${n}`,
   attrErgo:"人机工效", attrAccuracy:"精度 (MOA)", attrDurability:"耐久", attrRecoilV:"垂直后坐力",
-  attrRecoilH:"水平后坐力", attrWeight:"重量", attrEffDist:"有效射程", attrMagCap:"弹匣容量", attrMuzzleV:"枪口初速",
+  attrRecoilH:"水平后坐力", attrWeight:"重量", attrEffDist:"有效射程", attrMagCap:"弹匣容量", attrMuzzleV:"枪口初速", attrRecoil:"后坐力", attrHeight:"高度（格）", attrWidth:"宽度（格）",
   objVisit:"到达地点", objFindItem:"寻找物品", objFindQuestItem:"寻找任务物品",
   objGiveItem:"上交物品", objGiveQuestItem:"上交任务物品", objPlantItem:"放置物品",
   objPlantQuestItem:"放置任务物品", objMark:"放置标记", objShoot:"消灭（击杀）",
@@ -297,7 +298,7 @@ window.__STR_ZH__ = {
   obsWindowNote:"在本浏览器中以单独窗口打开时，每次在工具中更换任务或地图都会自动更新。可以放在第二块显示器上，或用 OBS 的“窗口采集”捕获。", obsCount:n=>`${n} 个任务`, obsEmpty:"此地图上没有已选任务", obsHelpBar:"直播叠加层（在 OBS 中不会显示此提示；点 × 关闭）",
   // 新しくなったこと・お礼
   newsTip:"更新内容", newsThanksTitle:"感谢", newsThanksBody:"感谢所有发送反馈、错误报告和翻译修正的朋友。工具正是根据这些意见不断改进的。", newsTrNote:"除日语和英语外，其他语言的界面基于机器翻译。如有不自然的地方，请通过反馈表中的“🌐 翻译修正”告诉我。", newsNames:"经本人同意：",
-  keySection:"🔑 钥匙位置", keySearchPh:"搜索钥匙（例：314）", keyHint:"选择钥匙后，它能打开的每扇门都会出现 🔑 标记。可以选任意多把。", keyNoHit:"没有找到钥匙", keyMore:n=>`还有 ${n} 把——请输入更多内容缩小范围`, keyNoLoc:"没有位置数据", keyOtherMap:m=>`在本工具没有的地图上：${m}`, keyCount:n=>`${n} 处`, keyRemove:"移除", keyRemoveBtn:"🔑 移除这把钥匙", keyClearAll:"移除所有钥匙", keyChoose:"🔑 显示这把钥匙的所有门", keyShowTip:"在地图上显示这把钥匙能打开的门", keyLabel:"钥匙", keyUnknown:"未知", keyTasks:"需要它的任务", keyNotOnMap:"不在此地图", keyMapSwitched:m=>`已切换到 ${m}`, lockKindDoor:"门", lockKindTrunk:"车门／后备箱", lockKindContainer:"容器", lockKindOther:"锁", news1203:"剧情目标的说明现已提供中文（由本工具从英文翻译，可能与游戏内的措辞不同）。将鼠标悬停在说明上可查看英文原文。", news1202:"新功能：可以在地图上显示剧情章节目标的位置（左侧「📖 剧情」）。点击章节的 📍，未完成的目标会标在地图上，地图和楼层会自动切换。点标记里的 ✓ 即可标为完成，也会计入路线编号。坐标来自 szepiz 的公开数据（CC0），并与其他资料核对过。Icebreaker 和少数无法确认的位置没有标记。", news1130:"新功能：左侧的「🔑 钥匙位置」。选择一把钥匙，它能打开的每扇门都会在地图上标出，地图和楼层会自动切换。可按名称、简称或房间号搜索；钥匙数量不限，也会计入路线编号。",
+  keySection:"🔑 钥匙位置", keySearchPh:"搜索钥匙（例：314）", keyHint:"选择钥匙后，它能打开的每扇门都会出现 🔑 标记。可以选任意多把。", keyNoHit:"没有找到钥匙", keyMore:n=>`还有 ${n} 把——请输入更多内容缩小范围`, keyNoLoc:"没有位置数据", keyOtherMap:m=>`在本工具没有的地图上：${m}`, keyCount:n=>`${n} 处`, keyRemove:"移除", keyRemoveBtn:"🔑 移除这把钥匙", keyClearAll:"移除所有钥匙", keyChoose:"🔑 显示这把钥匙的所有门", keyShowTip:"在地图上显示这把钥匙能打开的门", keyLabel:"钥匙", keyUnknown:"未知", keyTasks:"需要它的任务", keyNotOnMap:"不在此地图", keyMapSwitched:m=>`已切换到 ${m}`, lockKindDoor:"门", lockKindTrunk:"车门／后备箱", lockKindContainer:"容器", lockKindOther:"锁", news1205:"🗺 现在可以在地图上显示物资点（保险箱、电脑、夹克、武器箱、藏匿点等）：在「显示图层」中打开「物资点」。突袭前清单也会显示需要携带的标记器、Wi-Fi 摄像头等的数量（来自用户反馈）。", news1203:"剧情目标的说明现已提供中文（由本工具从英文翻译，可能与游戏内的措辞不同）。将鼠标悬停在说明上可查看英文原文。", news1202:"新功能：可以在地图上显示剧情章节目标的位置（左侧「📖 剧情」）。点击章节的 📍，未完成的目标会标在地图上，地图和楼层会自动切换。点标记里的 ✓ 即可标为完成，也会计入路线编号。坐标来自 szepiz 的公开数据（CC0），并与其他资料核对过。Icebreaker 和少数无法确认的位置没有标记。", news1130:"新功能：左侧的「🔑 钥匙位置」。选择一把钥匙，它能打开的每扇门都会在地图上标出，地图和楼层会自动切换。可按名称、简称或房间号搜索；钥匙数量不限，也会计入路线编号。",
   newsThanksHow:"希望在这里列出你的名字（或昵称）吗？请在反馈表中写上“可以列出我的名字：___”。", pwLblPower:"电源", pwLblGate:"开门", pwLblDrain:"排水", powerFor:n=>`${n} 的电源/操作面板`, powerAt:(f,l)=>`操作位置：地图上的“⚡ ${l}”标签${f ? "（" + f + "）" : ""}`, news1129:"新增“Task items”页面：列出任务中需要上交的所有物品（数量、是否需要 FIR、用于哪个任务），入口在任务列表顶部。按地图分类的任务页面新增按钮，可直接在该地图上打开工具。提示：点击右键添加的 📌 备注即可编辑或删除。", news1121:"修正了巡回路线编号会跳过其他楼层标记的问题（例：Customs 的 The Courier → 宿舍里的 Golden Swag）。其他楼层的标记现在也会编号，以半透明加“2F”等标签显示，点击即可切换到该楼层。图例中会显示巡回顺序。感谢反馈！", news1117b:"修正了 Shoreline、Customs 等地图上户外任务标记被当作“地下”或“2F”、地图打开时停在昏暗楼层的问题。楼层判定改为与 tarkov.dev 相同，地下撤离点（Customs 的 Old Gas Station、Reserve 的 D-2 等）也显示在正确楼层。", news1117:"The Lab 的撤离点现在显示在正确的楼层（地下/2F），电源、开门、排水的操作位置也以“⚡ 电源”等标签标在地图上（Reserve 的 D-2 等也是）。", news1116:"修复了 The Lab 地图显示过大、标记位置错位的问题（所有楼层）。", news1116b:"Mechanic 的“To the Light”任务（Trust but Verify 等）尚未收录到数据源（tarkov.dev）中，因此暂时无法显示。收录后会自动显示。", news1115:"新增韩语。", news1114:"新增“分享到 𝕏”按钮和直播叠加层（可叠加到 OBS 等的透明画面）。", news1112:"新增西班牙语和土耳其语、“📲 安装为应用”，以及反馈表中的“🌐 翻译修正”。", news1104:"新增德语。",
   news1027:"新增全部任务的列表页面（目标、地点和奖励；英文），改进手机显示，并新增波兰语和葡萄牙语。", news1016:"在灯塔地图上新增撤离点“Road to Military Base V-Ex”。", news1013:"有条件的撤离点（攀爬装备、不能带背包、付费等）现在会显示标记，传送点也会显示目的地和条件。",
 };

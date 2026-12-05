@@ -13,6 +13,7 @@
   layersSection:"표시 레이어 / 공유", optTransit:"지역 이동 (다른 맵으로)",
   hintExitBelow:"※ 탈출구는 위의 「탈출구」 항목에서 고릅니다", optHazard:"위험 지역", optLock:"잠긴 문",
   optSwitch:"스위치", optBoss:"보스", optSpawn:"스폰", optIcons:"아이콘",
+  optLoot:"루팅 위치", loot_safe:"금고", loot_pc:"PC", loot_jacket:"재킷", loot_weapon:"무기·탄약 상자", loot_med:"의료품", loot_stash:"은닉처", loot_tool:"공구 상자", loot_cash:"금전 등록기", loot_body:"시체", loot_other:"가방·상자 등", lootHint:"색깔 점으로 표시됩니다. 점을 누르면 컨테이너 이름이 나옵니다(데이터: tarkov.dev, 내용물은 매번 달라집니다).",
   optRoute:"경로 번호 (①②③…)", shareCreateBtn:"공유 링크 만들기", shareLoadBtn:"코드 불러오기",
   exitSection:"탈출구", hintFactionSelect:"이번 출격 유형을 선택하세요", showAll:"모두 표시", hideAll:"모두 숨기기",
   exitHint:(shown,total)=>`탈출구 ${total}곳 중 ${shown}곳 표시 중`, noExitData:"이 맵에는 탈출구 데이터가 없습니다",
@@ -149,7 +150,7 @@
 <li><b>핀의 색과 글자</b>: 퀘스트마다 색과 글자(A, B, C…)가 정해져 있고, 퀘스트 목록과 같습니다.</li>
 <li><b>📍 버튼</b> (각 퀘스트 줄): 퀘스트를 선택하고, 필요하면 맵과 층을 바꿔 그 핀으로 이동합니다 (주위에 고리가 반짝임).</li>
 <li><b>범례</b>: 왼쪽 아래의 「범례 ▼」에서 아이콘과 색을 설명합니다.</li>
-<li><b>레이어</b>: 「표시 레이어 / 공유」에서 지역 이동, 위험 지역, 잠긴 문, 스위치, 보스, 스폰을 켜고 끕니다.</li>
+<li><b>레이어</b>: 「표시 레이어 / 공유」에서 지역 이동, 위험 지역, 잠긴 문, 스위치, 보스, 스폰, 루팅 위치(금고·PC·재킷 등)를 켜고 끕니다.</li>
 <li><b>경로 번호</b>: 켜면 가장 짧은 경로 순서로 핀에 ①②③…이 붙고 선으로 이어집니다. 지도에 핀이 2개 이상 있어야 하며, 다른 층의 핀도 반투명하게 '2F' 같은 표시와 함께 들어갑니다(누르면 그 층을 볼 수 있습니다). 순서는 범례에도 나옵니다.</li>
 <li><b>내 핀</b>: 지도를 <b>오른쪽 클릭</b>하면 메모가 달린 핀을 추가합니다 (핀을 클릭하면 수정/삭제).</li>
 <li><b>밝기 / 대비</b>: 지도 왼쪽 위의 슬라이더.</li>
@@ -282,7 +283,7 @@
   condWeaponOnly:n=>`특정 무기만 (${n})`, condWearing:"특정 장비 착용", condNotWearing:"특정 장비 벗기",
   condTimeRange:(a,b)=>`${a}:00〜${b}:00`, condKillCount:n=>`사살×${n}`,
   attrErgo:"인체공학", attrAccuracy:"정확도 (MOA)", attrDurability:"내구도", attrRecoilV:"수직 반동",
-  attrRecoilH:"수평 반동", attrWeight:"무게", attrEffDist:"유효 사거리", attrMagCap:"탄창 용량", attrMuzzleV:"총구 속도",
+  attrRecoilH:"수평 반동", attrWeight:"무게", attrEffDist:"유효 사거리", attrMagCap:"탄창 용량", attrMuzzleV:"총구 속도", attrRecoil:"반동", attrHeight:"세로 칸", attrWidth:"가로 칸",
   objVisit:"장소 방문", objFindItem:"아이템 찾기", objFindQuestItem:"퀘스트 아이템 찾기",
   objGiveItem:"아이템 건네기", objGiveQuestItem:"퀘스트 아이템 건네기", objPlantItem:"아이템 설치",
   objPlantQuestItem:"퀘스트 아이템 설치", objMark:"표시하기", objShoot:"처치 (사살)",
@@ -307,7 +308,7 @@
   newsTrNote:"일본어와 영어 이외의 화면은 기계 번역을 바탕으로 합니다. 어색한 번역은 의견 양식의 「🌐 번역 수정」으로 알려 주세요.",
   newsNames:"본인의 동의를 받아 이름을 싣습니다:",
   newsThanksHow:"이름(닉네임)을 여기에 실어도 괜찮다면, 의견 양식에 「이름 게재 OK: ___」라고 적어 주세요.",
-  keySection:"🔑 열쇠 위치", keySearchPh:"열쇠 검색 (예: 314)", keyHint:"열쇠를 고르면 그 열쇠로 여는 모든 문에 🔑 표시가 붙습니다. 몇 개든 고를 수 있습니다.", keyNoHit:"맞는 열쇠가 없습니다", keyMore:n=>`${n}개 더 있음 — 더 입력해 좁혀 주세요`, keyNoLoc:"위치 데이터 없음", keyOtherMap:m=>`이 도구에 없는 맵: ${m}`, keyCount:n=>`${n}곳`, keyRemove:"빼기", keyRemoveBtn:"🔑 이 열쇠 빼기", keyClearAll:"열쇠 모두 빼기", keyChoose:"🔑 이 열쇠의 문을 모두 표시", keyShowTip:"이 열쇠로 여는 문을 지도에 표시", keyLabel:"열쇠", keyUnknown:"알 수 없음", keyTasks:"이 열쇠가 필요한 퀘스트", keyNotOnMap:"이 맵에는 없음", keyMapSwitched:m=>`${m}(으)로 전환했습니다`, lockKindDoor:"문", lockKindTrunk:"차 문 / 트렁크", lockKindContainer:"보관함", lockKindOther:"자물쇠", news1203:"스토리 목표의 설명을 이제 한국어로 볼 수 있습니다(이 도구가 영어에서 번역한 것으로, 게임 내 문구와 다를 수 있음). 설명에 마우스를 올리면 영어 원문이 나옵니다.", news1202:"새 기능: 스토리 챕터 목표의 위치를 지도에 표시할 수 있습니다(왼쪽 「📖 스토리」). 챕터의 📍를 누르면 끝나지 않은 목표에 표시가 붙고 맵과 층도 자동으로 바뀝니다. 표시의 ✓로 완료할 수 있고 경로 번호에도 들어갑니다. 좌표는 szepiz의 공개 데이터(CC0)를 다른 자료와 대조해 사용했습니다. Icebreaker와 위치를 확인하지 못한 곳에는 표시가 없습니다.", news1130:"새 기능: 왼쪽의 「🔑 열쇠 위치」. 열쇠를 고르면 그 열쇠로 여는 모든 문이 지도에 표시되고, 맵과 층도 자동으로 바뀝니다. 이름·짧은 이름·방 번호로 검색할 수 있고, 열쇠는 몇 개든 고를 수 있으며 경로 번호에도 들어갑니다.",
+  keySection:"🔑 열쇠 위치", keySearchPh:"열쇠 검색 (예: 314)", keyHint:"열쇠를 고르면 그 열쇠로 여는 모든 문에 🔑 표시가 붙습니다. 몇 개든 고를 수 있습니다.", keyNoHit:"맞는 열쇠가 없습니다", keyMore:n=>`${n}개 더 있음 — 더 입력해 좁혀 주세요`, keyNoLoc:"위치 데이터 없음", keyOtherMap:m=>`이 도구에 없는 맵: ${m}`, keyCount:n=>`${n}곳`, keyRemove:"빼기", keyRemoveBtn:"🔑 이 열쇠 빼기", keyClearAll:"열쇠 모두 빼기", keyChoose:"🔑 이 열쇠의 문을 모두 표시", keyShowTip:"이 열쇠로 여는 문을 지도에 표시", keyLabel:"열쇠", keyUnknown:"알 수 없음", keyTasks:"이 열쇠가 필요한 퀘스트", keyNotOnMap:"이 맵에는 없음", keyMapSwitched:m=>`${m}(으)로 전환했습니다`, lockKindDoor:"문", lockKindTrunk:"차 문 / 트렁크", lockKindContainer:"보관함", lockKindOther:"자물쇠", news1205:"🗺 루팅 위치(금고·PC·재킷·무기 상자·은닉처 등)를 지도에 표시할 수 있게 되었습니다. 「표시 레이어」의 「루팅 위치」에서 켭니다. 레이드 전 체크에는 가져갈 마커·Wi-Fi 카메라 등의 개수도 나옵니다(사용자 요청).", news1203:"스토리 목표의 설명을 이제 한국어로 볼 수 있습니다(이 도구가 영어에서 번역한 것으로, 게임 내 문구와 다를 수 있음). 설명에 마우스를 올리면 영어 원문이 나옵니다.", news1202:"새 기능: 스토리 챕터 목표의 위치를 지도에 표시할 수 있습니다(왼쪽 「📖 스토리」). 챕터의 📍를 누르면 끝나지 않은 목표에 표시가 붙고 맵과 층도 자동으로 바뀝니다. 표시의 ✓로 완료할 수 있고 경로 번호에도 들어갑니다. 좌표는 szepiz의 공개 데이터(CC0)를 다른 자료와 대조해 사용했습니다. Icebreaker와 위치를 확인하지 못한 곳에는 표시가 없습니다.", news1130:"새 기능: 왼쪽의 「🔑 열쇠 위치」. 열쇠를 고르면 그 열쇠로 여는 모든 문이 지도에 표시되고, 맵과 층도 자동으로 바뀝니다. 이름·짧은 이름·방 번호로 검색할 수 있고, 열쇠는 몇 개든 고를 수 있으며 경로 번호에도 들어갑니다.",
   pwLblPower:"전원", pwLblGate:"게이트", pwLblDrain:"배수", powerFor:n=>`${n} 전원·조작 패널`, powerAt:(f,l)=>`조작 위치: 지도의 「⚡ ${l}」 표시${f ? " (" + f + ")" : ""}`, news1129:"새 페이지 \"Task items\": 퀘스트에서 납품하는 모든 아이템(필요 수량, FIR 여부, 어떤 퀘스트인지)을 정리했습니다. 퀘스트 목록 맨 위에서 열 수 있습니다. 맵별 퀘스트 페이지에 그 맵으로 도구를 바로 여는 버튼을 추가했습니다. 팁: 오른쪽 클릭으로 추가한 📌 메모를 클릭하면 수정·삭제할 수 있습니다.", news1121:"순회 경로 번호가 다른 층의 표시를 건너뛰던 문제를 고쳤습니다(예: Customs의 The Courier → 기숙사의 Golden Swag). 다른 층의 표시도 반투명하게 '2F' 같은 표시와 함께 번호가 붙고, 누르면 그 층을 볼 수 있습니다. 범례에 도는 순서가 나옵니다. 제보 감사합니다!", news1117b:"Shoreline, Customs 등에서 야외 퀘스트 표시가 '지하'나 '2F'로 취급되어 지도가 어두운 층으로 열리던 문제를 고쳤습니다. 층 판정을 tarkov.dev와 같게 바꾸고, 지하 탈출구(Customs의 Old Gas Station, Reserve의 D-2 등)도 올바른 층에 표시합니다.", news1117:"The Lab 탈출구를 올바른 층(지하/2F)에 표시하고, 전원·게이트·배수 조작 위치를 「⚡ 전원」 등의 표시로 지도에 나타냈습니다(Reserve의 D-2 등도).", news1116:"The Lab 지도가 실제보다 크게 그려져 표시 위치가 어긋나던 문제를 고쳤습니다(모든 층).", news1116b:"Mechanic의 「To the Light」 퀘스트(Trust but Verify 등)는 데이터 출처(tarkov.dev)에 아직 없어서 표시할 수 없습니다. 추가되면 자동으로 표시됩니다.", news1115:"한국어 화면을 추가했습니다.",
   news1114:"「𝕏에 공유」 버튼과 방송용 오버레이(OBS 등에 겹칠 수 있는 투명한 화면)를 추가했습니다.",
   news1112:"스페인어·터키어 화면, 「📲 앱으로 설치」, 의견 양식의 「🌐 번역 수정」을 추가했습니다.", news1104:"독일어 화면을 추가했습니다.",

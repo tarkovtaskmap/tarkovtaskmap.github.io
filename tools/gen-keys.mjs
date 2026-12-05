@@ -108,6 +108,15 @@ for(const td of [tasksR, tasksP]) for(const t of vals(td.tasks)) for(const o of 
   if(o.questItem) qis.add(typeof o.questItem === "object" ? o.questItem.id : o.questItem);
   else for(const it of (o.items || [])) reg.add(typeof it === "object" ? it.id : it);
 }
+// 12/5〜: レイド前チェックに出るようになった欄も表に入れる（マーカー markerItem・信号弾 useAny・装備の条件の武器/部品/着る物・組み立ての元の武器 item と部品 containsAll）
+const idOf = x => (x && typeof x === "object") ? x.id : x;
+const addAll = a => { for(const x of (a || [])) (Array.isArray(x) ? x : [x]).forEach(y => { const id = idOf(y); if(id) reg.add(id); }); };
+for(const td of [tasksR, tasksP]) for(const t of vals(td.tasks)) for(const o of (t.objectives || [])){
+  if(o.markerItem) reg.add(idOf(o.markerItem));
+  if(o.type === "useItem" && o.useAny && o.useAny.length) reg.add(idOf(o.useAny[0]));
+  if(o.item) reg.add(idOf(o.item));
+  addAll(o.containsAll); addAll(o.usingWeapon); addAll(o.usingWeaponMods); addAll(o.wearing);
+}
 for(const mp of vals(mapsR.maps)) for(const e of (mp.extracts || [])) if(e.transferItem && e.transferItem.item) reg.add(e.transferItem.item);
 for(const x of html.matchAll(/id:"([0-9a-f]{24})"/g)) reg.add(x[1]);   // 脱出・トランジットの条件の手持ちの表（IT_PARACORD など）
 const QI = Object.assign({}, tasksP.questItems || {}, tasksR.questItems || {});
