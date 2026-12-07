@@ -17,6 +17,11 @@ for (const L of PAGE_LANGS) {
 // 同梱ファイル（ページが /xx/ にあるので、サイトの一番上から読む）
 const ASSETS = ["data-snapshot.js", "data-snapshot-pve.js", "ja-supplement.js", "lang-zh.js", "lang-ru.js", "lang-pl.js", "lang-pt.js", "lang-de.js", "lang-es.js", "lang-tr.js", "lang-ko.js", "lighthouse-map.jpg", "story-l10n/"];   // story-l10n/ = ストーリーの説明の訳のフォルダ（12/3〜）
 const esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+// 構造化データの機能の一覧（日本語以外のページ用。index.html の featureList の英語版。順番も同じ）
+const FEATURE_LIST_EN = ["Picked task objectives on the map (many tasks, per floor)", "Extracts and transits (requirements, power switch spots)", "Pins on the exit for objectives that need a specific extract or transit",
+  "Pre-raid checklist (keys, items to bring with counts, items to collect, weapon and gear requirements)", "Route (numbered pins joined by a line)", "Key locations (doors each key opens)",
+  "Loot spots (safes, PCs, jackets and more)", "Story chapter checklist and locations", "Hazards, locked doors, bosses and spawns", "TarkovTracker progress import",
+  "Share links and X sharing", "Transparent stream overlay (OBS)", "Install as app (PWA), phone layout", "10 languages, PvP / PvE / Seasonal"];
 
 const done = [];
 let count = 0;
@@ -35,6 +40,9 @@ for (const L of PAGE_LANGS.filter(x => x.code !== "ja")) {
   rep(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${esc(L.ogDesc)}" />`);
   rep(/"url": "https:\/\/tarkovtaskmap\.github\.io\/",/, `"url": "${URL}",`);
   rep(/"description": "Escape from Tarkov のタスク[^"]*",/, `"description": ${JSON.stringify(L.desc)},`);
+  // 機能の一覧と画面の写真（12/6〜）: 日本語以外のページは英語の一覧・英語の画面
+  rep(/"featureList": \[[^\]]*\],/, `"featureList": ${JSON.stringify(FEATURE_LIST_EN)},`);
+  rep(/"screenshot": "https:\/\/tarkovtaskmap\.github\.io\/img\/features\/ja-map\.webp",/, `"screenshot": "https://tarkovtaskmap.github.io/img/features/en-map.webp",`);
   // 初回はこのページの言語で開く（言語を選んだことがある人はその言語のまま）
   rep(/(<link rel="alternate" hreflang="x-default"[^>]*>)(\r?\n)/, `$1$2<script>window.__PAGE_LANG__ = "${L.code}";</script>$2`);
   for (const f of ASSETS) rep(new RegExp(`(["'])${f.replace(".", "\\.")}\\1`, "g"), `$1/${f}$1`);

@@ -19,9 +19,13 @@ export async function fetchMode(mode, html = readHtml()){
   if([endIdx, a, t0, c0, j0, ma].some(i => i < 0)) throw new Error("index.html の fetchData まわりの形が変わっています（fetch-lib.mjs を直してください）");
   // 1) LANG/MODE/STR/T  2) MAP_ALIAS と canonMap  3) JD_BASE 〜 fetchData の終わり
   let src = lines.slice(a, t0).join("\n") + "\n";
-  let k = ma, depth = 0; const buf = [];
-  for(; k < lines.length; k++){ buf.push(lines[k]); for(const ch of lines[k]){ if(ch === "{") depth++; else if(ch === "}") depth--; } if(depth === 0 && /;\s*(\/\/.*)?$/.test(lines[k])) break; }
-  src += buf.join("\n") + "\n" + lines[c0] + "\n";
+  // 「const 名前 = { … };」の文を丸ごと取り出す
+  const stmt = from => { let depth = 0; const buf = []; for(let k = from; k < lines.length; k++){ buf.push(lines[k]); for(const ch of lines[k]){ if(ch === "{") depth++; else if(ch === "}") depth--; } if(depth === 0 && /;\s*(\/\/.*)?$/.test(lines[k])) break; } return buf.join("\n") + "\n"; };
+  src += stmt(ma) + lines[c0] + "\n";
+  // 手で足した脱出口（12/6〜 fetchData の「決まった脱出口の目標」が使う。Lighthouse の V-Ex）
+  const xe = lines.findIndex(l => /^const EXTRA_EXTRACTS\s*=/.test(l));
+  if(xe < 0) throw new Error("index.html に EXTRA_EXTRACTS が見つかりません（fetch-lib.mjs を直してください）");
+  src += stmt(xe);
   src += lines.slice(j0, endIdx + 2).join("\n") + "\n";
   src += "\nthis.__fetchData = fetchData;";
   // LANG を決める部分が使うものを用意する（配信用の表示 OBS ではない・ブラウザは日本語）。11/14 から OBS が要る
