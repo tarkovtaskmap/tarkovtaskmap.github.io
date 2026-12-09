@@ -125,6 +125,10 @@
   #langSel{font-size:11px;padding:3px 4px;flex:0 0 auto;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:4px}
   #toast{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:1200;background:#000d;color:var(--text);border:1px solid var(--accent);border-radius:6px;padding:8px 14px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s}
   #toast.show{opacity:1}
+  #toast.act.show{pointer-events:auto}
+  #toast button{margin-left:12px;padding:2px 10px;font-size:12px}
+  #nocoord .ncdone{padding:0 5px;font-size:10px;margin-left:4px;vertical-align:1px}
+  .quest .objprog{color:#8fbf8f;font-size:10px;white-space:nowrap}
   /* 長く使っている人への一言のお願い（1 回だけ・11/28） */
   #askbox{position:fixed;left:12px;bottom:12px;z-index:1300;max-width:360px;background:var(--panel);color:var(--text);border:1px solid var(--accent);border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px #0009;font-size:13px;line-height:1.6}
   #askbox .askrow{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
@@ -1043,6 +1047,7 @@ const STR = {
 <details><summary>4. タスク一覧のマークと完了管理</summary><div><ul>
 <li><span class="k">★</span> … Kappa（Kappa container）の入手に必要なタスク。「Kappaのみ ★」で絞り込める。</li>
 <li><span class="k">○ / ✓</span> … クリックで完了にする／戻す。完了したタスクは一覧から自動で隠れ、「完了も表示」で見られる。</li>
+<li class="objdone-help">目標ごとの <b>済み</b> … 地図の目標の印を押して「✓ この目標は済み」を押すと、その目標だけ済みになり、印が消えてレイド前チェックからも外れる（2 つのマップにまたがるタスクで、片方だけ終わったときなど）。戻すときは「完了も表示」をオンにして、印の「↩ 未完了に戻す」。</li>
 <li><span class="k">⚠</span> … 失敗条件があるタスク（マウスを乗せる／タスクを選ぶと内容が出る）。特に<b>排他タスク</b>（片方を完了すると他方が失敗する）の名前も出る。</li>
 <li><span class="k">✗排他で不可</span> … 排他の相手をすでに完了しているので、もう受けられないタスク。一覧から隠れ、「今すぐ受注できる」にも出ない。</li>
 <li><span class="k">✗失敗</span> … 失敗したタスク（TarkovTracker取込で付く）。一覧から隠れ、「今すぐ受注できる」にも出ない。</li>
@@ -1184,7 +1189,7 @@ const STR = {
     obsHelpBar:"配信用の表示です（OBS の中では、この案内は出ません。× で消せます）",
     // 新しくなったこと・お礼
     newsTip:"新しくなったこと", newsThanksTitle:"ありがとうございます", newsThanksBody:"ご意見・不具合の報告・翻訳の直しを送ってくださった皆さま、ありがとうございます。いただいた声をもとに直しています。", newsTrNote:"日本語と英語以外の画面は、機械翻訳をもとにしています。不自然な訳は、ご意見箱の「🌐 翻訳の直し」で教えてください。",
-    keySection:"🔑 鍵の場所", keySearchPh:"鍵を探す（例: しゃいんりょう 314）", keyHint:"鍵の名前（日本語・英語）・読み仮名・部屋番号で探せます。選ぶと、その鍵で開く扉に 🔑 の印が付きます。何本でも選べます。", keyNoHit:"見つかりません", keyMore:n=>`ほか ${n} 本（もう少し詳しく入力してください）`, keyNoLoc:"場所のデータがありません", keyOtherMap:m=>`このツールに無いマップ: ${m}`, keyCount:n=>`${n} か所`, keyRemove:"外す", keyRemoveBtn:"🔑 この鍵を外す", keyClearAll:"鍵をすべて外す", keyChoose:"🔑 この鍵の扉をすべて表示", keyShowTip:"この鍵で開く扉を地図に表示", keyLabel:"開ける鍵", keyUnknown:"不明", keyTasks:"この鍵を使うタスク", keyNotOnMap:"このマップには無い", keyMapSwitched:m=>`${m} に切り替えました`, lockKindDoor:"ドア", lockKindTrunk:"車のドア・トランク", lockKindContainer:"入れ物", lockKindOther:"鍵", news1205:"🗺 お宝の場所（金庫・PC・ジャケット・武器箱・隠し場所など）を地図に出せるようになりました。左の「表示レイヤー」の「お宝の場所」から出せます。レイド前チェックには、持ち込むマーカーや Wi-Fi カメラなどの数も出ます（ご意見箱の要望から）。", news1206:"🚪 決まった出口やトランジットを使うタスク（Information Source の V-Ex、Secrets of Polikhim のトランジットなど）で、その出口に目標の印が出るようになりました。前は地図の右下に文だけ出ていました。", news1203:"ストーリー章の目標の説明を、日本語で読めるようになりました（英語の文を、このツールで訳したものです。ゲーム内の言葉と違うことがあります）。説明にマウスを重ねると英語の原文が出ます。10 言語すべてで訳しています。", news1202:"ストーリー章の目標の場所を、地図に出せるようになりました（左の「📖 ストーリー」）。章の 📍 を押すと、まだ終わっていない目標に印が付き、マップと階も切り替わります。印の ✓ で完了にでき、巡回ルートの番号にも入ります。座標は szepiz さんの公開データ（CC0）を、ほかの資料と照らし合わせて使っています。Icebreaker と、位置を確かめられない場所には出ません。（ご意見箱のご要望）", news1130:"「🔑 鍵の場所」を追加しました（左の欄）。鍵を選ぶと、その鍵で開く扉に印が付き、マップと階も切り替わります。日本語名・英語名・読み仮名（ひらがなのままで OK）・部屋番号で探せます。何本でも選べ、巡回ルートの番号にも入ります。あわせて、レイド前チェックと脱出の条件のアイテム名を、ゲームの日本語名で出すようにしました。",
+    keySection:"🔑 鍵の場所", keySearchPh:"鍵を探す（例: しゃいんりょう 314）", keyHint:"鍵の名前（日本語・英語）・読み仮名・部屋番号で探せます。選ぶと、その鍵で開く扉に 🔑 の印が付きます。何本でも選べます。", keyNoHit:"見つかりません", keyMore:n=>`ほか ${n} 本（もう少し詳しく入力してください）`, keyNoLoc:"場所のデータがありません", keyOtherMap:m=>`このツールに無いマップ: ${m}`, keyCount:n=>`${n} か所`, keyRemove:"外す", keyRemoveBtn:"🔑 この鍵を外す", keyClearAll:"鍵をすべて外す", keyChoose:"🔑 この鍵の扉をすべて表示", keyShowTip:"この鍵で開く扉を地図に表示", keyLabel:"開ける鍵", keyUnknown:"不明", keyTasks:"この鍵を使うタスク", keyNotOnMap:"このマップには無い", keyMapSwitched:m=>`${m} に切り替えました`, lockKindDoor:"ドア", lockKindTrunk:"車のドア・トランク", lockKindContainer:"入れ物", lockKindOther:"鍵", news1205:"🗺 お宝の場所（金庫・PC・ジャケット・武器箱・隠し場所など）を地図に出せるようになりました。左の「表示レイヤー」の「お宝の場所」から出せます。レイド前チェックには、持ち込むマーカーや Wi-Fi カメラなどの数も出ます（ご意見箱の要望から）。", objDoneBtn:"✓ この目標は済み", objUndoBtn:"↩ 未完了に戻す", objDoneTag:"✓ 済み", objDoneToast:"目標を済みにしました", objUndo:"元に戻す", objProg:(d,n)=>`目標 ${d}/${n} 済み`, objProgTip:"済みにした目標は、地図の印が消え、レイド前チェックからも外れます。戻すときは「完了も表示」をオンにして、印を押して「↩ 未完了に戻す」を押します。", news1209:"✓ タスクの目標を 1 つずつ「済み」にできるようになりました。地図の目標の印を押して「この目標は済み」を押すと、その印が消え、レイド前チェックからも外れます。Chumming のように 2 つのマップにまたがるタスクで、片方だけ終わったときに使えます（ご意見箱の要望から）。", news1206:"🚪 決まった出口やトランジットを使うタスク（Information Source の V-Ex、Secrets of Polikhim のトランジットなど）で、その出口に目標の印が出るようになりました。前は地図の右下に文だけ出ていました。", news1203:"ストーリー章の目標の説明を、日本語で読めるようになりました（英語の文を、このツールで訳したものです。ゲーム内の言葉と違うことがあります）。説明にマウスを重ねると英語の原文が出ます。10 言語すべてで訳しています。", news1202:"ストーリー章の目標の場所を、地図に出せるようになりました（左の「📖 ストーリー」）。章の 📍 を押すと、まだ終わっていない目標に印が付き、マップと階も切り替わります。印の ✓ で完了にでき、巡回ルートの番号にも入ります。座標は szepiz さんの公開データ（CC0）を、ほかの資料と照らし合わせて使っています。Icebreaker と、位置を確かめられない場所には出ません。（ご意見箱のご要望）", news1130:"「🔑 鍵の場所」を追加しました（左の欄）。鍵を選ぶと、その鍵で開く扉に印が付き、マップと階も切り替わります。日本語名・英語名・読み仮名（ひらがなのままで OK）・部屋番号で探せます。何本でも選べ、巡回ルートの番号にも入ります。あわせて、レイド前チェックと脱出の条件のアイテム名を、ゲームの日本語名で出すようにしました。",
     newsNames:"お名前の掲載をご了承いただいた方：", newsThanksHow:"お名前（ハンドルネーム）を載せてもよい方は、ご意見箱に「名前を載せてよい：○○」とお書きください。", pwLblPower:"電源", pwLblGate:"開閉", pwLblDrain:"排水", powerFor:n=>`${n} の電源・操作パネル`, powerAt:(f,l)=>`操作する場所：地図の「⚡ ${l}」の札${f ? "（" + f + "）" : ""}`, news1129:"「タスクの納品アイテム一覧」のページを追加しました（全タスク一覧の上の「納品アイテム」から）。必要な数・FIR が要るか・どのタスクかが分かります。マップ別のタスク一覧から、そのマップのまま地図を開けるようにしました。日本語のタスクのページは、アイテムと鍵の名前をゲームの日本語版と同じにしました。地図に右クリックで付けた 📌 は、📌 をクリックすると編集・削除できます。", news1121:"巡回ルート番号が、別の階にある印を飛ばしていたのを直しました（例: Customs の The Courier → 寮の Golden Swag）。別の階の印も薄く「2F」などの札付きで番号に入り、押すとその階を表示できます。凡例には回る順番が出ます。ご報告ありがとうございました。", news1117b:"Shoreline・Customs などで、屋外のタスクの印が「地下」や「2F」として扱われ、地図が暗い階で開いていたのを直しました。階の決め方を tarkov.dev と同じにし、地下の脱出口（Customs の Old Gas Station、Reserve の D-2 など）も正しい階に出します。", news1117:"The Lab の脱出口を正しい階（地下・2F）に表示し、電源・開閉・排水の操作場所を「⚡ 電源」などの札で地図に出しました（Reserve の D-2 なども）。", news1116:"The Lab の地図が実際より大きく表示され、印の位置とずれていたのを直しました（全フロア）。", news1116b:"Mechanic の「To the Light」のタスク（Trust but Verify など）は、元のデータ（tarkov.dev）にまだ入っていないため表示できません。入りしだい自動で表示されます。", news1115:"韓国語の画面を追加しました。", news1114:"「𝕏 で共有」ボタンと、配信用の表示（OBS などに重ねられる、背景が透明な画面）を追加しました。",
     news1112:"スペイン語・トルコ語の画面、「📲 アプリとして使う」、ご意見箱の「🌐 翻訳の直し」を追加しました。", news1107:"日本語のタスクページ（📋 全タスク一覧）を追加しました。各タスクの目標・場所・報酬を日本語で確認できます。", news1104:"ドイツ語の画面を追加しました。",
     news1027:"スマホで使いやすくし、ポーランド語・ポルトガル語の画面を追加しました。", news1016:"Lighthouse の「Road to Military Base V-Ex」を地図に追加しました。", news1013:"条件のある脱出地点（登るための道具・バッグ不可・有料など）に印を付け、トランジットの行き先と条件を出すようにしました。",
@@ -1352,6 +1357,7 @@ const STR = {
 <li><b>Two columns</b>: the left column is "Selected → Pre-raid checklist → Extracts → Story → Settings"; the right column is "Pick tasks" (Filters &amp; search → Task list). You can collapse just the right column (while collapsed, "🗂 Pick tasks" above the map reopens it). On narrow screens they stack in one column.</li>
 <li><b>Per-map summary</b>: under your selected tasks, each map shows its task and objective counts. The busiest map gets a "Best" tag; click a row to switch to that map. A line also lists the maps with the most tasks you can accept now (once you enter a level or completed tasks). The number on each map tab is the count of your selected tasks' objectives there (objectives without coordinates included).</li>
 <li><span class="k">○ / ✓</span> … click to mark a task complete / undo. Completed tasks hide from the list automatically; "Show completed" brings them back.</li>
+<li class="objdone-help">Objective <b>done</b> … click an objective pin and press “✓ Mark this objective done” to finish just that objective: the pin disappears and its items drop out of the pre-raid check (handy for tasks on two maps). To undo, turn on “Show completed” and press “↩ Mark as not done” in the pin.</li>
 <li><span class="k">⚠</span> … a task with a fail condition (hover, or select the task, to see it). Includes <b>mutually exclusive tasks</b> (completing one fails the other) by name.</li>
 <li><span class="k">✗ locked out</span> … you already completed an exclusive counterpart, so this task can no longer be taken. Hidden from the list and from "Available now".</li>
 <li><span class="k">✗ failed</span> … a failed task (set by the TarkovTracker import). Hidden from the list and from "Available now".</li>
@@ -1495,7 +1501,7 @@ const STR = {
     newsThanksBody:"Thank you to everyone who has sent feedback, bug reports and translation fixes. Your messages are how this tool gets better.",
     newsTrNote:"Languages other than Japanese and English are based on machine translation. If something reads oddly, please let me know with “🌐 Translation fix” in the feedback form.",
     newsNames:"Listed with their permission:", newsThanksHow:"Want your name (or handle) listed here? Write “OK to list my name: ___” in the feedback form.",
-    keySection:"🔑 Key locations", keySearchPh:"Search keys (e.g. dorm 314)", keyHint:"Pick a key to put a 🔑 pin on every door it opens. Pick as many as you like.", keyNoHit:"No matching keys", keyMore:n=>`${n} more — type more to narrow it down`, keyNoLoc:"No location data", keyOtherMap:m=>`On a map this tool doesn't have: ${m}`, keyCount:n=>`${n} lock${n === 1 ? "" : "s"}`, keyRemove:"Remove", keyRemoveBtn:"🔑 Remove this key", keyClearAll:"Remove all keys", keyChoose:"🔑 Show every door for this key", keyShowTip:"Show the doors this key opens", keyLabel:"Key", keyUnknown:"unknown", keyTasks:"Tasks that need it", keyNotOnMap:"not on this map", keyMapSwitched:m=>`Switched to ${m}`, lockKindDoor:"Door", lockKindTrunk:"Car door / trunk", lockKindContainer:"Container", lockKindOther:"Lock", news1205:"🗺 Loot spots (safes, PCs, jackets, weapon boxes, hidden stashes…) can now be shown on the map: turn on “Loot spots” in Display layers. The pre-raid check also shows how many markers, Wi-Fi cameras etc. to bring (from a feedback request).", news1206:"🚪 Tasks that need a specific extract or transit (Information Source's V-Exes, the transit in Secrets of Polikhim, etc.) now put their objective pin right on that exit. Before, they were only listed as text at the bottom right of the map.", news1203:"Story objective descriptions are now translated into the tool’s other 9 languages. In English they stay as shown in-game.", news1202:"Story chapter objectives can now be shown on the map (📖 Story, on the left). Press 📍 on a chapter: unfinished objectives get pins, and the map and floor switch for you. Press ✓ in a pin to mark it done; they also count in the route numbers. Positions come from szepiz's public data (CC0), cross-checked with other sources. Icebreaker and a few uncertain spots have no pins. (Requested in the feedback box)", news1130:"New: “🔑 Key locations” (left panel). Pick a key and every door it opens is pinned on the map — the map and floor switch automatically. Search by name, short name or room number; pick as many keys as you like, and they’re included in the route numbers.",
+    keySection:"🔑 Key locations", keySearchPh:"Search keys (e.g. dorm 314)", keyHint:"Pick a key to put a 🔑 pin on every door it opens. Pick as many as you like.", keyNoHit:"No matching keys", keyMore:n=>`${n} more — type more to narrow it down`, keyNoLoc:"No location data", keyOtherMap:m=>`On a map this tool doesn't have: ${m}`, keyCount:n=>`${n} lock${n === 1 ? "" : "s"}`, keyRemove:"Remove", keyRemoveBtn:"🔑 Remove this key", keyClearAll:"Remove all keys", keyChoose:"🔑 Show every door for this key", keyShowTip:"Show the doors this key opens", keyLabel:"Key", keyUnknown:"unknown", keyTasks:"Tasks that need it", keyNotOnMap:"not on this map", keyMapSwitched:m=>`Switched to ${m}`, lockKindDoor:"Door", lockKindTrunk:"Car door / trunk", lockKindContainer:"Container", lockKindOther:"Lock", news1205:"🗺 Loot spots (safes, PCs, jackets, weapon boxes, hidden stashes…) can now be shown on the map: turn on “Loot spots” in Display layers. The pre-raid check also shows how many markers, Wi-Fi cameras etc. to bring (from a feedback request).", objDoneBtn:"✓ Mark this objective done", objUndoBtn:"↩ Mark as not done", objDoneTag:"✓ Done", objDoneToast:"Objective marked done", objUndo:"Undo", objProg:(d,n)=>`${d}/${n} objectives done`, objProgTip:"Objectives marked done disappear from the map and from the pre-raid check. To undo, turn on “Show completed”, click the pin and press “↩ Mark as not done”.", news1209:"✓ You can now mark single task objectives as done. Click an objective pin and press “Mark this objective done”: the pin disappears and its items drop out of the pre-raid check. Handy for tasks that span two maps, like Chumming, once you've finished one part (from a feedback request).", news1206:"🚪 Tasks that need a specific extract or transit (Information Source's V-Exes, the transit in Secrets of Polikhim, etc.) now put their objective pin right on that exit. Before, they were only listed as text at the bottom right of the map.", news1203:"Story objective descriptions are now translated into the tool’s other 9 languages. In English they stay as shown in-game.", news1202:"Story chapter objectives can now be shown on the map (📖 Story, on the left). Press 📍 on a chapter: unfinished objectives get pins, and the map and floor switch for you. Press ✓ in a pin to mark it done; they also count in the route numbers. Positions come from szepiz's public data (CC0), cross-checked with other sources. Icebreaker and a few uncertain spots have no pins. (Requested in the feedback box)", news1130:"New: “🔑 Key locations” (left panel). Pick a key and every door it opens is pinned on the map — the map and floor switch automatically. Search by name, short name or room number; pick as many keys as you like, and they’re included in the route numbers.",
     pwLblPower:"Power", pwLblGate:"Gate", pwLblDrain:"Drain", powerFor:n=>`Power / control panel for ${n}`, powerAt:(f,l)=>`Where to activate: the “⚡ ${l}” tag on the map${f ? " (" + f + ")" : ""}`, news1129:"Added a “Task items” page listing every item you hand in for tasks (how many, FIR or not, and for which task) — find it at the top of the task list. Per-map task pages now have a button that opens the tool on that map. Tip: click a 📌 note you added with right-click to edit or delete it.", news1121:"Fixed the numbered route skipping pins on other floors (e.g. Customs: The Courier → Golden Swag in the dorms). Pins on other floors are now numbered too, faded with a “2F”-style tag, and you can click one to show that floor. The legend now lists the visiting order. Thanks for the report!", news1117b:"Fixed outdoor task pins on Shoreline, Customs and other maps being treated as “Underground” or “2F” (the map opened on a dark floor). Floors now follow the same rules as tarkov.dev, and underground extracts (Customs’ Old Gas Station, Reserve’s D-2, etc.) show on the right floor.", news1117:"The Lab extracts now show on the right floor (basement / 2F), and the power, gate and drain controls are marked on the map with “⚡ Power”-style tags (also Reserve’s D-2 and more).", news1116:"Fixed The Lab map being drawn too large, which put pins in the wrong place (all floors).", news1116b:"Mechanic’s “To the Light” tasks (Trust but Verify, etc.) can’t be shown yet because they’re still missing from the data source (tarkov.dev). They’ll appear automatically once added.", news1115:"Added Korean.", news1114:"Added a “Share on 𝕏” button and a stream overlay (a transparent view you can put on top of your stream in OBS etc.).",
     news1112:"Added Spanish and Turkish, “📲 Install as app”, and “🌐 Translation fix” in the feedback form.", news1104:"Added German.",
     news1027:"Added task list pages (objectives, locations and rewards for every task), a better phone layout, and Polish and Portuguese.",
@@ -2589,11 +2595,14 @@ function prepTasks(rawTasks){
     const bringByMap = {};   // マップ名 -> [{item,jp}]  設置・マーカー系
     const collectByMap = {}; // マップ名 -> [{item,fir,count,jp}]  現地で回収
     const addUniq = (bag, mn, item, extra) => {
-      mn = canonMap(mn); if(!mn || !item || !item.id) return;
+      mn = canonMap(mn); if(!mn || !item || !item.id) return null;
       const arr = (bag[mn] = bag[mn] || []);
-      if(arr.some(x => x.id === item.id)) return;
-      arr.push(Object.assign({ id:item.id, name:item.name, short:item.short }, extra||{}));
+      const had = arr.find(x => x.id === item.id); if(had) return had;
+      const e = Object.assign({ id:item.id, name:item.name, short:item.short }, extra||{});
+      arr.push(e); return e;
     };
+    // 目標ごとの「済み」（12/9〜。ご意見箱の要望）: どの目標で要るかを覚えておき、済みにした目標の分はレイド前チェックから外す
+    const addOid = (e, oid) => { if(e && oid){ e.oids = e.oids || []; if(!e.oids.includes(oid)) e.oids.push(oid); } };
     // タスク単位の必要な鍵
     for(const nk of (t.neededKeys || [])){
       for(const k of (nk.keys || [])) addUniq(keysByMap, nk.map && nk.map.normalizedName, k);
@@ -2608,19 +2617,19 @@ function prepTasks(rawTasks){
         for(const mn of (objMaps.length ? objMaps : ["*"])){ if(mn) (gearByMap[mn] = gearByMap[mn] || []).push(ge); }
       }
       // 目標に必要な鍵 → その目標のマップへ
-      for(const k of (o.requiredKeys || [])) for(const mn of objMaps) addUniq(keysByMap, mn, k);
+      for(const k of (o.requiredKeys || [])) for(const mn of objMaps) addOid(addUniq(keysByMap, mn, k), o.id);
       // 回収 / 設置アイテム
       if(COLLECT_TYPES.has(o.type)){
         const its = o.questItem ? [o.questItem] : o.items;
         for(const it of (its || [])) for(const mn of objMaps)
-          addUniq(collectByMap, mn, it, { fir:o.foundInRaid || !!o.questItem, count:o.count||1, jp:objTypeJa(o.type) });
+          addOid(addUniq(collectByMap, mn, it, { fir:o.foundInRaid || !!o.questItem, count:o.count||1, jp:objTypeJa(o.type) }), o.id);
       }
       if(BRING_TYPES.has(o.type)){
         // 持ち込む数（12/5〜。ご意見箱の要望「マーカーや Wi-Fi カメラの数も」）: 同じタスク・同じマップの目標の数（1 つの目標で何個置くか）を足す
         const its = o.questItem ? [o.questItem] : o.items, n = Math.max(1, o.count || 1);
         for(const it of (its || [])) for(const mn of new Set(objMaps)){
-          addUniq(bringByMap, mn, it, { jp:objTypeJa(o.type), count:0 });
-          const e = mn && (bringByMap[canonMap(mn)] || []).find(x => x.id === it.id); if(e) e.count += n;
+          const e = addUniq(bringByMap, mn, it, { jp:objTypeJa(o.type), count:0 });
+          if(e){ e.count += n; e.byObj = e.byObj || {}; e.byObj[o.id] = (e.byObj[o.id] || 0) + n; }   // byObj: 目標ごとの数（済みの目標の分を引くため）
         }
       }
 
@@ -2662,6 +2671,7 @@ function prepTasks(rawTasks){
       map: t.map ? canonMap(t.map.normalizedName) : null,
       mapName: (t.map && MAPBY[canonMap(t.map.normalizedName)]) ? mapDisp(MAPBY[canonMap(t.map.normalizedName)]) : null,
       byMap, noCoord, noCoordObjs, keysByMap, bringByMap, collectByMap, gearByMap,
+      objIds: t.objectives.map(o => o.id),   // 一覧の「目標 1/2 済み」用（12/9〜）
       fails: t.failConditions || [],
       storyReq: (STORY && STORY.taskReqs && STORY.taskReqs[t.id]) || [],
       allMaps: [...new Set([...Object.keys(byMap), ...Object.keys(noCoord)])],
@@ -2809,6 +2819,12 @@ function renderTabs(){
   }
 }
 
+// 目標の一部を済みにしたタスク（地図の印の ✓・TarkovTracker の取り込み）: 「目標 1/2 済み」（12/9〜）
+function objProgHtml(t){
+  if(isDone(t.id) || !t.objIds || t.objIds.length < 2) return "";
+  const d = t.objIds.filter(id => doneObjs.has(id)).length;
+  return d ? ` <span class="objprog" title="${escH(T("objProgTip"))}">${escH(T("objProg", d, t.objIds.length))}</span>` : "";
+}
 function questRow(t, chip){
   const dn = isDone(t.id);
   const row = document.createElement("label");
@@ -2827,7 +2843,7 @@ function questRow(t, chip){
   const badge = ((dn && selected.has(t.id)) ? ` <span style="color:#6db36d">${T("doneBadge")}</span>` : "") +
                 (isFailed(t.id) ? ` <span class="qfail">${T("failBadge")}</span>` : (lockedOut(t) ? ` <span class="qfail">${T("lockedBadge")}</span>` : "")) +
                 (failLines(t).length ? ` <span class="qwarn" title="${failLines(t).join(" / ").replace(/"/g, "'")}">⚠</span>` : "") +
-                storyChip(t);
+                storyChip(t) + objProgHtml(t);
   // 選択中の一覧では、地図のピンと同じ色・文字(A, B, C…)の丸を付けて、どのピンがどのタスクか分かるようにする
   const chipHtml = chip ? `<span class="selchip" style="background:${chip.color}" title="${T("chipTip", chip.label)}">${chip.label}</span>` : "";
   row.title = `${t.trader} ・ ${T("lvLabel")}${t.lvl||"-"} ・ ${where}`;
@@ -2854,12 +2870,29 @@ function questRow(t, chip){
 /* ---------- 一覧の 📍 → そのタスクのピンへ地図を移動 ----------
    未選択なら選択に加え、必要ならマップタブ・階を切り替え、ピンが収まるようにズームする。 */
 let toastTimer = null;
-function toast(msg){
+// act = { label, fn }: 「元に戻す」などのボタンを付ける（付けたときは長めに出す）
+function toast(msg, act){
   let el = document.getElementById("toast");
   if(!el){ el = document.createElement("div"); el.id = "toast"; document.getElementById("map").parentElement.appendChild(el); }
-  el.textContent = msg; el.classList.add("show");
+  el.textContent = msg; el.classList.add("show"); el.classList.toggle("act", !!act);
+  if(act){
+    const b = document.createElement("button"); b.type = "button"; b.textContent = act.label;
+    b.onclick = () => { el.classList.remove("show"); clearTimeout(toastTimer); act.fn(); };
+    el.appendChild(b);
+  }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  toastTimer = setTimeout(() => el.classList.remove("show"), act ? 6000 : 2600);
+}
+// 目標ごとの「済み」（12/9〜。ご意見箱の要望: Chumming のように 2 つのマップにまたがるタスクで、片方だけ終わったとき）
+// 地図の印の吹き出し・座標データなしの欄の ✓ から。もう一度押すと戻す。TarkovTracker の取り込みと同じ保存先（モードごと）
+function objPinDone(oid){
+  const was = doneObjs.has(oid);
+  track(was ? "use/obj-undone" : "use/obj-done");
+  was ? doneObjs.delete(oid) : doneObjs.add(oid);
+  saveIdSet(OBJDONE_KEY, doneObjs);
+  if(map) map.closePopup();
+  ttRefreshAll();
+  if(!was) toast(T("objDoneToast"), { label:T("objUndo"), fn:() => objPinDone(oid) });
 }
 async function focusQuest(t, noTrack){
   if(!noTrack) track("use/jump-to-task");
@@ -3230,20 +3263,28 @@ function renderMarkers(){
       }
       const ll = spreadPos(gpos(m.pos), seen);
       const fName = fi >= 0 ? floorDisp(md.floors[fi].jp) : "";
+      const od = doneObjs.has(m.obj.id);   // 済みの目標（「完了も表示」のときだけここに来る）: 薄く出し、戻すボタン
       const popup =
-        `<b>[${label}] ${t.name}</b>` + (fName ? ` <span class="muted">(${escH(fName)})</span>` : "") + `<br>` +
+        `<b>[${label}] ${t.name}</b>` + (fName ? ` <span class="muted">(${escH(fName)})</span>` : "") + (od ? ` <span style="color:#6db36d">${escH(T("objDoneTag"))}</span>` : "") + `<br>` +
         `<span style="color:#555">${t.trader} ・ ${objTypeJa(m.obj.type)}${m.obj.optional?T("optionalTag"):""}</span><br>` +
-        `${objDescN(m.obj)}` +
+        `<span${od ? ` style="text-decoration:line-through;color:#777"` : ""}>${objDescN(m.obj)}</span>` +
         ((m.obj.conditions && m.obj.conditions.length) ? `<br><span style="color:#a06">${T("conditionsLabel")}${m.obj.conditions.join(" / ")}</span>` : "") +
         chainHtml(t) +
         (t.wiki ? `<a href="${t.wiki}" target="_blank" rel="noopener">Wiki ↗</a>` : "") +
-        (fi >= 0 ? `<div><button onclick="gotoFloor(${fi})" style="margin-top:6px">${escH(T("routeFloorGo", fName))}</button></div>` : "");
-      questPts.push({ ll, color, label, popup, tip:`[${label}] ${t.name}` + (fName ? ` (${fName})` : ""),
-        fi, floorTag: fi >= 0 ? floorShort(md.floors[fi].jp) : null });
+        (fi >= 0 ? `<div><button onclick="gotoFloor(${fi})" style="margin-top:6px">${escH(T("routeFloorGo", fName))}</button></div>` : "") +
+        `<div><button type="button" class="objdone" onclick="objPinDone('${escH(m.obj.id)}')" style="margin-top:6px">${escH(T(od ? "objUndoBtn" : "objDoneBtn"))}</button></div>`;
+      questPts.push({ ll, color, label, popup, tip:`[${label}] ${t.name}` + (fName ? ` (${fName})` : "") + (od ? " ✓" : ""),
+        fi, floorTag: fi >= 0 ? floorShort(md.floors[fi].jp) : null, done: od });
     }
-    for(const line of (t.noCoord[curMap] || [])){
-      noCoordLines.push(`<div>• <span style="color:${color}">[${label}] ${t.name}:</span> ${line}</div>`);
-    }
+    // 座標データなしの目標: 1 行ずつ ✓ で済みにできる（12/9〜）。済みの行は隠す（「完了も表示」なら線を引いて ↩）
+    const ncObjs = (t.noCoordObjs || {})[curMap] || [];
+    (t.noCoord[curMap] || []).forEach((line, i) => {
+      const o = ncObjs[i];
+      if(o && objHidden(o)) return;
+      const dn = !!o && doneObjs.has(o.id);
+      const btn = o ? ` <button type="button" class="ncdone" onclick="objPinDone('${escH(o.id)}')" title="${escH(T(dn ? "objUndoBtn" : "objDoneBtn"))}" aria-label="${escH(T(dn ? "objUndoBtn" : "objDoneBtn"))}">${dn ? "↩" : "✓"}</button>` : "";
+      noCoordLines.push(`<div>• <span style="color:${color}">[${label}] ${t.name}:</span> <span${dn ? ` style="text-decoration:line-through;color:#777"` : ""}>${line}</span>${btn}</div>`);
+    });
   });
   // 選んだ鍵の扉: 回る順の番号にも入れる。別の階の扉は（巡回ルートのオン・オフに関係なく）薄く・階の札つきで出す
   for(const { k, l } of keyHere){
@@ -3280,14 +3321,14 @@ function renderMarkers(){
     }
     L.polyline(ordered.map(p => p.ll), { color:"#c7b083", weight:2, opacity:0.8, dashArray:"6 4" }).addTo(markerLayer);
     ordered.forEach((p, i) => {
-      const mk = L.marker(p.ll, { icon:iconQuest(p.color, String(i + 1), { dim: p.fi >= 0, floorTag: p.floorTag, key: p.key, story: !!p.story }), zIndexOffset: p.fi >= 0 ? -100 : 0 })
+      const mk = L.marker(p.ll, { icon:iconQuest(p.color, String(i + 1), { dim: p.fi >= 0 || !!p.done, floorTag: p.floorTag, key: p.key, story: !!p.story }), zIndexOffset: p.fi >= 0 ? -100 : 0 })
         .bindPopup(`<b>${T("routeLabel")} ${i+1}</b><br>` + p.popup, p.story ? { maxWidth:320 } : {}).bindTooltip(p.tip, TIP_OPT).addTo(markerLayer);
       if(p.story) for(const o of p.story.objs) storyMk.set(o.id, mk);
     });
     routeSteps = ordered.map((p, i) => ({ n: i + 1, label: p.label, color: p.color, floor: p.floorTag, key: !!p.key || !!p.story }));
   }else{
     for(const p of questPts){
-      const mk = L.marker(p.ll, { icon:iconQuest(p.color, p.label, { dim: p.fi >= 0, floorTag: p.floorTag, key: p.key, story: !!p.story }), zIndexOffset: p.fi >= 0 ? -100 : 0 })
+      const mk = L.marker(p.ll, { icon:iconQuest(p.color, p.label, { dim: p.fi >= 0 || !!p.done, floorTag: p.floorTag, key: p.key, story: !!p.story }), zIndexOffset: p.fi >= 0 ? -100 : 0 })
         .bindPopup(p.popup, p.story ? { maxWidth:320 } : {}).bindTooltip(p.tip, TIP_OPT).addTo(markerLayer);
       if(p.story) for(const o of p.story.objs) storyMk.set(o.id, mk);
     }
@@ -3924,15 +3965,19 @@ function renderPrep(){
     if(gearSigs.has(sig)) return;
     gearSigs.add(sig); gear.set(g.oid, { id:"g:" + g.oid, tname:t.name, g, maps:new Set([m]) });
   };
+  // 済みにした目標（TarkovTracker の取り込み・地図の印の「この目標は済み」）の分は外す（12/9〜）。
+  // 鍵: その鍵を使う目標が全部済みなら外す（タスク全体の鍵の一覧にしか無い鍵は残す）。持ち込む数: 済みの目標の分を引く
+  const objLive = e => !e.oids || !e.oids.length || e.oids.some(id => !doneObjs.has(id));
+  const bringN = b => b.byObj ? Object.keys(b.byObj).reduce((a, id) => a + (doneObjs.has(id) ? 0 : b.byObj[id]), 0) : b.count;
   for(const id of selected){
     const t = TASKS.find(x => x.id === id); if(!t) continue;
     for(const m of mapList){
-      for(const k of (t.keysByMap[m] || [])) addTo(keys, k, t.name, null, m, t.id);
-      for(const b of (t.bringByMap[m] || [])) addTo(bring, b, t.name, { jp:b.jp, count:b.count }, m, t.id + "|" + m);   // 持ち込む数はマップごとに足す
-      for(const c of (t.collectByMap[m] || [])) addTo(collect, c, t.name, { fir:c.fir, count:c.count, jp:c.jp }, m, t.id);
-      for(const g of (t.gearByMap[m] || [])) addGear(t, g, m);
+      for(const k of (t.keysByMap[m] || [])) if(objLive(k)) addTo(keys, k, t.name, null, m, t.id);
+      for(const b of (t.bringByMap[m] || [])){ const n = bringN(b); if(n > 0) addTo(bring, b, t.name, { jp:b.jp, count:n }, m, t.id + "|" + m); }   // 持ち込む数はマップごとに足す
+      for(const c of (t.collectByMap[m] || [])) if(objLive(c)) addTo(collect, c, t.name, { fir:c.fir, count:c.count, jp:c.jp }, m, t.id);
+      for(const g of (t.gearByMap[m] || [])) if(!doneObjs.has(g.oid)) addGear(t, g, m);
     }
-    for(const g of (t.gearByMap["*"] || [])) addGear(t, g, "*");   // どのマップでも使う条件
+    for(const g of (t.gearByMap["*"] || [])) if(!doneObjs.has(g.oid)) addGear(t, g, "*");   // どのマップでも使う条件
   }
 
   // 使う脱出の条件: 脱出地点を絞り込んだマップだけ（全部表示のままなら、使う脱出が決まっていないので出さない）
@@ -4711,6 +4756,7 @@ document.getElementById("helpdlg").addEventListener("click", e => { if(e.target.
 /* 新しくなったこと: 公開した変更の短いお知らせ（新しい順）。公開のたびに先頭へ足す（d = 公開した日、k = 文言のキー）。
    only = その言語の画面だけに出す。前に見たとき（初めてなら前回開いたとき）より新しいものがあると ✨ に赤い印が付く */
 const NEWS = [
+  { d:"2026-12-09", k:"news1209" },
   { d:"2026-12-07", k:"news1206" },
   { d:"2026-12-05", k:"news1205" },
   { d:"2026-12-03", k:"news1203" },

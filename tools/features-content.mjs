@@ -58,6 +58,7 @@ export const FEATURES = {
       { id: "progress", h: "進み具合の管理と共有",
         li: [
           "タスクを ✓ で完了にすると一覧から隠れます。進み具合はモード（PvP / PvE / Seasonal）ごとに、自分のブラウザの中に保存されます。",
+          "目標を 1 つずつ「済み」にもできます。地図の印を押して「この目標は済み」を押すと、その印が消え、レイド前チェックからも外れます。2 つのマップにまたがるタスクで、片方だけ終わったときに使えます。",
           "TarkovTracker の進捗バックアップ（.json）を取り込めます。完了・失敗したタスク、達成した目標、レベルがまとめて入ります。ファイルはブラウザの中だけで読み、どこにも送りません。",
           "共有リンクやコードで、選んだタスクや脱出地点をフレンドに渡せます。X に共有するボタンもあります。",
           "進み具合をファイルに書き出して、ほかのパソコンに移せます。",
@@ -140,6 +141,7 @@ export const FEATURES = {
       { id: "progress", h: "Progress and sharing",
         li: [
           "Mark tasks done with ✓ to hide them. Progress is saved per mode (PvP / PvE / Seasonal), only in your own browser.",
+          "You can also mark single objectives done: click a pin and press \"Mark this objective done\". The pin disappears and its items drop out of the pre-raid check, which helps with tasks that span two maps.",
           "Import a TarkovTracker progress backup (.json): finished and failed tasks, completed objectives and your level come in at once. The file is read only in your browser and never sent anywhere.",
           "Share your picked tasks and extracts with friends by link or code, or post them to X.",
           "Export your progress to a file to move it to another PC.",
