@@ -479,6 +479,28 @@
   #obsdlg ol{margin:0;padding-left:20px}
   #obsdlg input{flex:1 1 220px;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:5px 8px;font-size:11px;font-family:monospace}
   #obsdlg .tt-btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  /* 現在地（スクリーンショットのファイル名から） */
+  #posdlg{background:var(--panel);color:var(--text);border:1px solid var(--accent);border-radius:10px;padding:0;width:min(520px,92vw);max-height:88vh}
+  #posdlg::backdrop{background:#000b}
+  #posdlg .tt-in{padding:18px 20px;display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.6;max-height:88vh;overflow-y:auto}
+  #posdlg h3{margin:0;color:var(--accent2);font-size:15px}
+  #posdlg ol{margin:0;padding-left:20px}
+  #posdlg .tt-box{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:#00000030;display:flex;flex-direction:column;gap:6px}
+  #posdlg .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  #posdlg input[type=text]{flex:1 1 220px;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:5px 8px;font-size:11px;font-family:monospace}
+  #posdlg .tt-ok{color:#6db36d}
+  #posdlg .tt-btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  #posBtn.on{border-color:#4ade80;color:#4ade80}
+  /* 新しい機能の案内（一度「使ってみる」か「閉じる」を押すまで）: ボタンが光り、すぐ下に吹き出し */
+  #posBtn.new{animation:pospulse 1.6s ease-in-out infinite;border-color:#0ea5e9;color:#7dd3fc}
+  @keyframes pospulse{0%,100%{box-shadow:0 0 0 0 #0ea5e9cc}50%{box-shadow:0 0 0 7px #0ea5e900}}
+  #poshint{position:absolute;z-index:650;top:60px;left:54px;width:min(300px,80vw);background:#0b2233;border:2px solid #0ea5e9;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.55;color:var(--text);box-shadow:0 4px 18px #000a}
+  #poshint::before{content:"";position:absolute;top:-9px;left:var(--ar,150px);border:8px solid transparent;border-top:0;border-bottom-color:#0ea5e9}
+  #poshint .ph-title{font-weight:700;color:#7dd3fc;margin-bottom:4px;font-size:13px}
+  #poshint .ph-row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+  #poshint button{padding:4px 10px;font-size:12px}
+  .posmk{width:30px;height:30px;filter:drop-shadow(0 0 3px #000)}
+  .posmk svg{display:block}
 
   /* 配信用の表示（?obs=1）: ツールの画面は全部隠して、選んだタスクの目標だけを出す。
      OBS の中では背景を透明に（ゲーム画面に重なる）。普通のブラウザでは暗い背景 */
@@ -713,6 +735,35 @@
     </div>
   </dialog>
 
+  <!-- ===== 現在地（ゲームのスクリーンショットのファイル名から） ===== -->
+  <dialog id="posdlg">
+    <div class="tt-in">
+      <h3 data-i18n="posTitle">📍 現在地を地図に出す</h3>
+      <div data-i18n-html="posHow"></div>
+      <div class="tt-box" id="posFolderBox">
+        <div class="row">
+          <button id="posFolder" type="button" class="primary" data-i18n="posFolderBtn">📁 スクリーンショットのフォルダを選ぶ</button>
+          <button id="posResume" type="button" class="primary hidden" data-i18n="posResume">📁 フォルダを見るのを再開</button>
+          <button id="posStop" type="button" class="hidden" data-i18n="posStop">止める</button>
+        </div>
+        <div id="posStatus" class="tt-ok hidden"></div>
+        <div class="muted" data-i18n="posFolderNote"></div>
+      </div>
+      <div class="tt-box hidden" id="posFolderNoBox"><div class="muted" data-i18n="posFolderNo"></div></div>
+      <div class="tt-box">
+        <div class="row">
+          <button id="posFileBtn" type="button" data-i18n="posFileBtn">🖼 画像を選ぶ</button>
+          <input type="file" id="posFile" accept=".png,image/png" hidden />
+        </div>
+        <div class="row">
+          <input type="text" id="posName" data-i18n-placeholder="posPastePh" />
+          <button id="posShow" type="button" data-i18n="posShowBtn">出す</button>
+        </div>
+      </div>
+      <div class="tt-btns"><button id="posClearBtn" type="button" data-i18n="posClear">現在地を消す</button><button id="posclose" type="button" data-i18n="ttClose">閉じる</button></div>
+    </div>
+  </dialog>
+
   <!-- ===== メイン ===== -->
   <main id="main">
     <div id="tabbar">
@@ -747,6 +798,12 @@
       <div id="raidtimer">
         <span class="clock" id="raidclock">--:--</span>
         <button id="raidstart" data-i18n="raidStart">レイド開始</button>
+        <button id="posBtn" type="button" data-i18n="posBtn" data-i18n-title="posTip">📍 現在地</button>
+      </div>
+      <div id="poshint" class="hidden" role="status">
+        <div class="ph-title" data-i18n="posHintTitle">🆕 新しい機能：現在地</div>
+        <div data-i18n="posHintText"></div>
+        <div class="ph-row"><button id="posHintClose" type="button" data-i18n="ttClose">閉じる</button><button id="posHintTry" type="button" class="primary" data-i18n="posHintTry">📍 使ってみる</button></div>
       </div>
       <div id="mapnote" class="hidden"></div>
       <div id="legend"></div>
@@ -1040,6 +1097,7 @@ const STR = {
 <li><b>カスタムピン</b>: 地図を<b>右クリック</b>してメモ付きのピンを追加できる（ピンをクリックで編集・削除）。</li>
 <li><b>明るさ・コントラスト</b>: 地図の左上のスライダーで調整。</li>
 <li><b>🔑 鍵の場所</b>（左の欄）: 鍵の名前・読み仮名・部屋番号で探して選ぶと、その鍵で開く扉に 🔑 の印が付く（マップと階も切り替わる）。何本でも選べ、巡回ルートの番号にも入る。「施錠ドア」の印や、レイド前チェックの鍵の横の 🔑 からも選べる。</li>
+<li class="pos-help"><b>📍 現在地</b>（地図の左上）: レイド中にゲームでスクリーンショット（PrtSc）を撮ると、ファイル名に入っている位置と向きを読んで、今のマップに矢印を出す。スクリーンショットのフォルダ（ドキュメント → Escape from Tarkov → Screenshots）を選んでおくと、撮るたびに自動で動く（Chrome・Edge など）。画像はどこにも送らない。</li>
 </ul></div></details>
 
 <details><summary>4. タスク一覧のマークと完了管理</summary><div><ul>
@@ -1187,7 +1245,7 @@ const STR = {
     obsHelpBar:"配信用の表示です（OBS の中では、この案内は出ません。× で消せます）",
     // 新しくなったこと・お礼
     newsTip:"新しくなったこと", newsThanksTitle:"ありがとうございます", newsThanksBody:"ご意見・不具合の報告・翻訳の直しを送ってくださった皆さま、ありがとうございます。いただいた声をもとに直しています。", newsTrNote:"日本語と英語以外の画面は、機械翻訳をもとにしています。不自然な訳は、ご意見箱の「🌐 翻訳の直し」で教えてください。",
-    keySection:"🔑 鍵の場所", keySearchPh:"鍵を探す（例: しゃいんりょう 314）", keyHint:"鍵の名前（日本語・英語）・読み仮名・部屋番号で探せます。選ぶと、その鍵で開く扉に 🔑 の印が付きます。何本でも選べます。", keyNoHit:"見つかりません", keyMore:n=>`ほか ${n} 本（もう少し詳しく入力してください）`, keyNoLoc:"場所のデータがありません", keyOtherMap:m=>`このツールに無いマップ: ${m}`, keyCount:n=>`${n} か所`, keyRemove:"外す", keyRemoveBtn:"🔑 この鍵を外す", keyClearAll:"鍵をすべて外す", keyChoose:"🔑 この鍵の扉をすべて表示", keyShowTip:"この鍵で開く扉を地図に表示", keyLabel:"開ける鍵", keyUnknown:"不明", keyTasks:"この鍵を使うタスク", keyNotOnMap:"このマップには無い", keyMapSwitched:m=>`${m} に切り替えました`, lockKindDoor:"ドア", lockKindTrunk:"車のドア・トランク", lockKindContainer:"入れ物", lockKindOther:"鍵", news1205:"🗺 お宝の場所（金庫・PC・ジャケット・武器箱・隠し場所など）を地図に出せるようになりました。左の「表示レイヤー」の「お宝の場所」から出せます。レイド前チェックには、持ち込むマーカーや Wi-Fi カメラなどの数も出ます（ご意見箱の要望から）。", objDoneBtn:"✓ この目標は済み", objUndoBtn:"↩ 未完了に戻す", objDoneTag:"✓ 済み", objDoneToast:"目標を済みにしました", objUndo:"元に戻す", objProg:(d,n)=>`目標 ${d}/${n} 済み`, objProgTip:"済みにした目標は、地図の印が消え、レイド前チェックからも外れます。戻すときは「完了も表示」をオンにして、印を押して「↩ 未完了に戻す」を押します。", news1209:"✓ タスクの目標を 1 つずつ「済み」にできるようになりました。地図の目標の印を押して「この目標は済み」を押すと、その印が消え、レイド前チェックからも外れます。Chumming のように 2 つのマップにまたがるタスクで、片方だけ終わったときに使えます（ご意見箱の要望から）。", news1206:"🚪 決まった出口やトランジットを使うタスク（Information Source の V-Ex、Secrets of Polikhim のトランジットなど）で、その出口に目標の印が出るようになりました。前は地図の右下に文だけ出ていました。", news1203:"ストーリー章の目標の説明を、日本語で読めるようになりました（英語の文を、このツールで訳したものです。ゲーム内の言葉と違うことがあります）。説明にマウスを重ねると英語の原文が出ます。10 言語すべてで訳しています。", news1202:"ストーリー章の目標の場所を、地図に出せるようになりました（左の「📖 ストーリー」）。章の 📍 を押すと、まだ終わっていない目標に印が付き、マップと階も切り替わります。印の ✓ で完了にでき、巡回ルートの番号にも入ります。座標は szepiz さんの公開データ（CC0）を、ほかの資料と照らし合わせて使っています。Icebreaker と、位置を確かめられない場所には出ません。（ご意見箱のご要望）", news1130:"「🔑 鍵の場所」を追加しました（左の欄）。鍵を選ぶと、その鍵で開く扉に印が付き、マップと階も切り替わります。日本語名・英語名・読み仮名（ひらがなのままで OK）・部屋番号で探せます。何本でも選べ、巡回ルートの番号にも入ります。あわせて、レイド前チェックと脱出の条件のアイテム名を、ゲームの日本語名で出すようにしました。",
+    keySection:"🔑 鍵の場所", keySearchPh:"鍵を探す（例: しゃいんりょう 314）", keyHint:"鍵の名前（日本語・英語）・読み仮名・部屋番号で探せます。選ぶと、その鍵で開く扉に 🔑 の印が付きます。何本でも選べます。", keyNoHit:"見つかりません", keyMore:n=>`ほか ${n} 本（もう少し詳しく入力してください）`, keyNoLoc:"場所のデータがありません", keyOtherMap:m=>`このツールに無いマップ: ${m}`, keyCount:n=>`${n} か所`, keyRemove:"外す", keyRemoveBtn:"🔑 この鍵を外す", keyClearAll:"鍵をすべて外す", keyChoose:"🔑 この鍵の扉をすべて表示", keyShowTip:"この鍵で開く扉を地図に表示", keyLabel:"開ける鍵", keyUnknown:"不明", keyTasks:"この鍵を使うタスク", keyNotOnMap:"このマップには無い", keyMapSwitched:m=>`${m} に切り替えました`, lockKindDoor:"ドア", lockKindTrunk:"車のドア・トランク", lockKindContainer:"入れ物", lockKindOther:"鍵", news1205:"🗺 お宝の場所（金庫・PC・ジャケット・武器箱・隠し場所など）を地図に出せるようになりました。左の「表示レイヤー」の「お宝の場所」から出せます。レイド前チェックには、持ち込むマーカーや Wi-Fi カメラなどの数も出ます（ご意見箱の要望から）。", posHintTitle:"🆕 新しい機能：現在地", posHintText:"レイド中にゲームでスクリーンショット（PrtSc）を撮ると、地図に自分の位置と向きが出ます。", posHintTry:"📍 使ってみる", posBtn:"📍 現在地", posTip:"ゲームのスクリーンショットから、今いる場所と向きを地図に出します", posTitle:"📍 現在地を地図に出す", posHow:`<ol><li>レイド中に、ゲームで<b>スクリーンショット</b>を撮ります（初期設定のキーは <b>PrtSc</b>）。</li><li>タルコフは、画像の<b>ファイル名</b>に、そのときの位置と向きを書き込みます。このツールはそのファイル名を読んで、<b>今開いているマップ</b>に矢印を出します（マップのタブは自分で合わせてください）。</li><li>画像はどこにも送りません。読むのはファイル名だけです。</li></ol>`, posFolderBtn:"📁 スクリーンショットのフォルダを選ぶ", posFolderNote:"場所: ドキュメント → Escape from Tarkov → Screenshots。一度選ぶと、撮るたびに自動で矢印が動きます。スクリーンショットはたまっていくので、ときどき消してください。", posFolderNo:"このブラウザはフォルダを見ておけません（Chrome・Edge などでできます）。下の方法で 1 枚ずつ出せます。", posResume:"📁 フォルダを見るのを再開", posStop:"止める", posWatching:n=>`● 見ています: ${n}（撮ると自動で出ます）`, posFileBtn:"🖼 画像を選ぶ", posPastePh:"またはファイル名を貼り付け（画像は地図にドロップしても出せます）", posShowBtn:"出す", posClear:"現在地を消す", posBadName:"位置が入ったファイル名ではありません。レイド中にタルコフで撮ったスクリーンショットを使ってください", posOutside:"このマップの外の位置です。マップのタブが合っているか確かめてください", posAgo:n=>n < 1 ? "たった今" : `${n} 分前`, news1211:"📍 現在地を地図に出せるようになりました。レイド中にゲームでスクリーンショットを撮ると、ファイル名に入っている位置と向きを読んで、地図に矢印を出します。スクリーンショットのフォルダを選んでおけば、撮るたびに自動で動きます（ご意見箱の要望から）", objDoneBtn:"✓ この目標は済み", objUndoBtn:"↩ 未完了に戻す", objDoneTag:"✓ 済み", objDoneToast:"目標を済みにしました", objUndo:"元に戻す", objProg:(d,n)=>`目標 ${d}/${n} 済み`, objProgTip:"済みにした目標は、地図の印が消え、レイド前チェックからも外れます。戻すときは「完了も表示」をオンにして、印を押して「↩ 未完了に戻す」を押します。", news1209:"✓ タスクの目標を 1 つずつ「済み」にできるようになりました。地図の目標の印を押して「この目標は済み」を押すと、その印が消え、レイド前チェックからも外れます。Chumming のように 2 つのマップにまたがるタスクで、片方だけ終わったときに使えます（ご意見箱の要望から）。", news1206:"🚪 決まった出口やトランジットを使うタスク（Information Source の V-Ex、Secrets of Polikhim のトランジットなど）で、その出口に目標の印が出るようになりました。前は地図の右下に文だけ出ていました。", news1203:"ストーリー章の目標の説明を、日本語で読めるようになりました（英語の文を、このツールで訳したものです。ゲーム内の言葉と違うことがあります）。説明にマウスを重ねると英語の原文が出ます。10 言語すべてで訳しています。", news1202:"ストーリー章の目標の場所を、地図に出せるようになりました（左の「📖 ストーリー」）。章の 📍 を押すと、まだ終わっていない目標に印が付き、マップと階も切り替わります。印の ✓ で完了にでき、巡回ルートの番号にも入ります。座標は szepiz さんの公開データ（CC0）を、ほかの資料と照らし合わせて使っています。Icebreaker と、位置を確かめられない場所には出ません。（ご意見箱のご要望）", news1130:"「🔑 鍵の場所」を追加しました（左の欄）。鍵を選ぶと、その鍵で開く扉に印が付き、マップと階も切り替わります。日本語名・英語名・読み仮名（ひらがなのままで OK）・部屋番号で探せます。何本でも選べ、巡回ルートの番号にも入ります。あわせて、レイド前チェックと脱出の条件のアイテム名を、ゲームの日本語名で出すようにしました。",
     newsNames:"お名前の掲載をご了承いただいた方：", newsThanksHow:"お名前（ハンドルネーム）を載せてもよい方は、ご意見箱に「名前を載せてよい：○○」とお書きください。", pwLblPower:"電源", pwLblGate:"開閉", pwLblDrain:"排水", powerFor:n=>`${n} の電源・操作パネル`, powerAt:(f,l)=>`操作する場所：地図の「⚡ ${l}」の札${f ? "（" + f + "）" : ""}`, news1129:"「タスクの納品アイテム一覧」のページを追加しました（全タスク一覧の上の「納品アイテム」から）。必要な数・FIR が要るか・どのタスクかが分かります。マップ別のタスク一覧から、そのマップのまま地図を開けるようにしました。日本語のタスクのページは、アイテムと鍵の名前をゲームの日本語版と同じにしました。地図に右クリックで付けた 📌 は、📌 をクリックすると編集・削除できます。", news1121:"巡回ルート番号が、別の階にある印を飛ばしていたのを直しました（例: Customs の The Courier → 寮の Golden Swag）。別の階の印も薄く「2F」などの札付きで番号に入り、押すとその階を表示できます。凡例には回る順番が出ます。ご報告ありがとうございました。", news1117b:"Shoreline・Customs などで、屋外のタスクの印が「地下」や「2F」として扱われ、地図が暗い階で開いていたのを直しました。階の決め方を tarkov.dev と同じにし、地下の脱出口（Customs の Old Gas Station、Reserve の D-2 など）も正しい階に出します。", news1117:"The Lab の脱出口を正しい階（地下・2F）に表示し、電源・開閉・排水の操作場所を「⚡ 電源」などの札で地図に出しました（Reserve の D-2 なども）。", news1116:"The Lab の地図が実際より大きく表示され、印の位置とずれていたのを直しました（全フロア）。", news1116b:"Mechanic の「To the Light」のタスク（Trust but Verify など）は、元のデータ（tarkov.dev）にまだ入っていないため表示できません。入りしだい自動で表示されます。", news1115:"韓国語の画面を追加しました。", news1114:"「𝕏 で共有」ボタンと、配信用の表示（OBS などに重ねられる、背景が透明な画面）を追加しました。",
     news1112:"スペイン語・トルコ語の画面、「📲 アプリとして使う」、ご意見箱の「🌐 翻訳の直し」を追加しました。", news1107:"日本語のタスクページ（📋 全タスク一覧）を追加しました。各タスクの目標・場所・報酬を日本語で確認できます。", news1104:"ドイツ語の画面を追加しました。",
     news1027:"スマホで使いやすくし、ポーランド語・ポルトガル語の画面を追加しました。", news1016:"Lighthouse の「Road to Military Base V-Ex」を地図に追加しました。", news1013:"条件のある脱出地点（登るための道具・バッグ不可・有料など）に印を付け、トランジットの行き先と条件を出すようにしました。",
@@ -1346,6 +1404,7 @@ const STR = {
 <li><b>Custom pins</b>: <b>right-click</b> the map to add a pin with a note (click a pin to edit/delete).</li>
 <li><b>Brightness / contrast</b>: sliders at the top-left of the map.</li>
 <li><b>🔑 Key locations</b> (left panel): search a key by name or room number and pick it — every door it opens gets a 🔑 pin (the map and floor switch automatically). Pick as many keys as you like; they’re included in the route numbers. You can also pick a key from a “Locked door” marker, or with the 🔑 next to a key in the pre-raid checklist.</li>
+<li class="pos-help"><b>📍 Where am I</b> (top left of the map): take a screenshot in the game (PrtSc) during a raid and the tool reads your position and facing from the file name and shows an arrow on the current map. Choose the screenshots folder (Documents → Escape from Tarkov → Screenshots) once and it updates with every screenshot (Chrome, Edge, etc.). Images are never uploaded.</li>
 </ul></div></details>
 
 <details><summary>4. Task list marks &amp; completion</summary><div><ul>
@@ -1499,7 +1558,7 @@ const STR = {
     newsThanksBody:"Thank you to everyone who has sent feedback, bug reports and translation fixes. Your messages are how this tool gets better.",
     newsTrNote:"Languages other than Japanese and English are based on machine translation. If something reads oddly, please let me know with “🌐 Translation fix” in the feedback form.",
     newsNames:"Listed with their permission:", newsThanksHow:"Want your name (or handle) listed here? Write “OK to list my name: ___” in the feedback form.",
-    keySection:"🔑 Key locations", keySearchPh:"Search keys (e.g. dorm 314)", keyHint:"Pick a key to put a 🔑 pin on every door it opens. Pick as many as you like.", keyNoHit:"No matching keys", keyMore:n=>`${n} more — type more to narrow it down`, keyNoLoc:"No location data", keyOtherMap:m=>`On a map this tool doesn't have: ${m}`, keyCount:n=>`${n} lock${n === 1 ? "" : "s"}`, keyRemove:"Remove", keyRemoveBtn:"🔑 Remove this key", keyClearAll:"Remove all keys", keyChoose:"🔑 Show every door for this key", keyShowTip:"Show the doors this key opens", keyLabel:"Key", keyUnknown:"unknown", keyTasks:"Tasks that need it", keyNotOnMap:"not on this map", keyMapSwitched:m=>`Switched to ${m}`, lockKindDoor:"Door", lockKindTrunk:"Car door / trunk", lockKindContainer:"Container", lockKindOther:"Lock", news1205:"🗺 Loot spots (safes, PCs, jackets, weapon boxes, hidden stashes…) can now be shown on the map: turn on “Loot spots” in Display layers. The pre-raid check also shows how many markers, Wi-Fi cameras etc. to bring (from a feedback request).", objDoneBtn:"✓ Mark this objective done", objUndoBtn:"↩ Mark as not done", objDoneTag:"✓ Done", objDoneToast:"Objective marked done", objUndo:"Undo", objProg:(d,n)=>`${d}/${n} objectives done`, objProgTip:"Objectives marked done disappear from the map and from the pre-raid check. To undo, turn on “Show completed”, click the pin and press “↩ Mark as not done”.", news1209:"✓ You can now mark single task objectives as done. Click an objective pin and press “Mark this objective done”: the pin disappears and its items drop out of the pre-raid check. Handy for tasks that span two maps, like Chumming, once you've finished one part (from a feedback request).", news1206:"🚪 Tasks that need a specific extract or transit (Information Source's V-Exes, the transit in Secrets of Polikhim, etc.) now put their objective pin right on that exit. Before, they were only listed as text at the bottom right of the map.", news1203:"Story objective descriptions are now translated into the tool’s other 9 languages. In English they stay as shown in-game.", news1202:"Story chapter objectives can now be shown on the map (📖 Story, on the left). Press 📍 on a chapter: unfinished objectives get pins, and the map and floor switch for you. Press ✓ in a pin to mark it done; they also count in the route numbers. Positions come from szepiz's public data (CC0), cross-checked with other sources. Icebreaker and a few uncertain spots have no pins. (Requested in the feedback box)", news1130:"New: “🔑 Key locations” (left panel). Pick a key and every door it opens is pinned on the map — the map and floor switch automatically. Search by name, short name or room number; pick as many keys as you like, and they’re included in the route numbers.",
+    keySection:"🔑 Key locations", keySearchPh:"Search keys (e.g. dorm 314)", keyHint:"Pick a key to put a 🔑 pin on every door it opens. Pick as many as you like.", keyNoHit:"No matching keys", keyMore:n=>`${n} more — type more to narrow it down`, keyNoLoc:"No location data", keyOtherMap:m=>`On a map this tool doesn't have: ${m}`, keyCount:n=>`${n} lock${n === 1 ? "" : "s"}`, keyRemove:"Remove", keyRemoveBtn:"🔑 Remove this key", keyClearAll:"Remove all keys", keyChoose:"🔑 Show every door for this key", keyShowTip:"Show the doors this key opens", keyLabel:"Key", keyUnknown:"unknown", keyTasks:"Tasks that need it", keyNotOnMap:"not on this map", keyMapSwitched:m=>`Switched to ${m}`, lockKindDoor:"Door", lockKindTrunk:"Car door / trunk", lockKindContainer:"Container", lockKindOther:"Lock", news1205:"🗺 Loot spots (safes, PCs, jackets, weapon boxes, hidden stashes…) can now be shown on the map: turn on “Loot spots” in Display layers. The pre-raid check also shows how many markers, Wi-Fi cameras etc. to bring (from a feedback request).", posHintTitle:"🆕 New: Where am I", posHintText:"Take a screenshot in the game (PrtSc) during a raid and your position and facing show up on the map.", posHintTry:"📍 Try it", posBtn:"📍 Where am I", posTip:"Show your position and facing on the map from an in-game screenshot", posTitle:"📍 Show my position on the map", posHow:`<ol><li>During a raid, take a <b>screenshot</b> in the game (default key: <b>PrtSc</b>).</li><li>Tarkov writes your position and facing into the screenshot's <b>file name</b>. This tool reads that name and puts an arrow on the <b>map you have open</b> (switch the map tab yourself).</li><li>Images are never uploaded. Only the file name is read.</li></ol>`, posFolderBtn:"📁 Choose the screenshots folder", posFolderNote:"Location: Documents → Escape from Tarkov → Screenshots. Once chosen, the arrow updates every time you take a screenshot. Screenshots pile up, so delete them now and then.", posFolderNo:"This browser can't watch a folder (Chrome, Edge and similar can). You can still show one screenshot at a time below.", posResume:"📁 Resume watching the folder", posStop:"Stop", posWatching:n=>`● Watching: ${n} (new screenshots show up automatically)`, posFileBtn:"🖼 Choose an image", posPastePh:"or paste a file name (you can also drop the image on the map)", posShowBtn:"Show", posClear:"Clear position", posBadName:"That file name has no position in it. Use a screenshot taken in Tarkov during a raid.", posOutside:"That position is outside this map. Check that the right map tab is open.", posAgo:n=>n < 1 ? "just now" : `${n} min ago`, news1211:"📍 You can now see where you are on the map. Take a screenshot in the game during a raid and the tool reads the position and facing from its file name and shows an arrow. Choose your screenshots folder once and it updates every time you take one (from a feedback request).", objDoneBtn:"✓ Mark this objective done", objUndoBtn:"↩ Mark as not done", objDoneTag:"✓ Done", objDoneToast:"Objective marked done", objUndo:"Undo", objProg:(d,n)=>`${d}/${n} objectives done`, objProgTip:"Objectives marked done disappear from the map and from the pre-raid check. To undo, turn on “Show completed”, click the pin and press “↩ Mark as not done”.", news1209:"✓ You can now mark single task objectives as done. Click an objective pin and press “Mark this objective done”: the pin disappears and its items drop out of the pre-raid check. Handy for tasks that span two maps, like Chumming, once you've finished one part (from a feedback request).", news1206:"🚪 Tasks that need a specific extract or transit (Information Source's V-Exes, the transit in Secrets of Polikhim, etc.) now put their objective pin right on that exit. Before, they were only listed as text at the bottom right of the map.", news1203:"Story objective descriptions are now translated into the tool’s other 9 languages. In English they stay as shown in-game.", news1202:"Story chapter objectives can now be shown on the map (📖 Story, on the left). Press 📍 on a chapter: unfinished objectives get pins, and the map and floor switch for you. Press ✓ in a pin to mark it done; they also count in the route numbers. Positions come from szepiz's public data (CC0), cross-checked with other sources. Icebreaker and a few uncertain spots have no pins. (Requested in the feedback box)", news1130:"New: “🔑 Key locations” (left panel). Pick a key and every door it opens is pinned on the map — the map and floor switch automatically. Search by name, short name or room number; pick as many keys as you like, and they’re included in the route numbers.",
     pwLblPower:"Power", pwLblGate:"Gate", pwLblDrain:"Drain", powerFor:n=>`Power / control panel for ${n}`, powerAt:(f,l)=>`Where to activate: the “⚡ ${l}” tag on the map${f ? " (" + f + ")" : ""}`, news1129:"Added a “Task items” page listing every item you hand in for tasks (how many, FIR or not, and for which task) — find it at the top of the task list. Per-map task pages now have a button that opens the tool on that map. Tip: click a 📌 note you added with right-click to edit or delete it.", news1121:"Fixed the numbered route skipping pins on other floors (e.g. Customs: The Courier → Golden Swag in the dorms). Pins on other floors are now numbered too, faded with a “2F”-style tag, and you can click one to show that floor. The legend now lists the visiting order. Thanks for the report!", news1117b:"Fixed outdoor task pins on Shoreline, Customs and other maps being treated as “Underground” or “2F” (the map opened on a dark floor). Floors now follow the same rules as tarkov.dev, and underground extracts (Customs’ Old Gas Station, Reserve’s D-2, etc.) show on the right floor.", news1117:"The Lab extracts now show on the right floor (basement / 2F), and the power, gate and drain controls are marked on the map with “⚡ Power”-style tags (also Reserve’s D-2 and more).", news1116:"Fixed The Lab map being drawn too large, which put pins in the wrong place (all floors).", news1116b:"Mechanic’s “To the Light” tasks (Trust but Verify, etc.) can’t be shown yet because they’re still missing from the data source (tarkov.dev). They’ll appear automatically once added.", news1115:"Added Korean.", news1114:"Added a “Share on 𝕏” button and a stream overlay (a transparent view you can put on top of your stream in OBS etc.).",
     news1112:"Added Spanish and Turkish, “📲 Install as app”, and “🌐 Translation fix” in the feedback form.", news1104:"Added German.",
     news1027:"Added task list pages (objectives, locations and rewards for every task), a better phone layout, and Polish and Portuguese.",
@@ -1630,7 +1689,7 @@ function askEligible(){
   }catch(e){ return false; }
 }
 function askTick(){
-  if(document.getElementById("askbox") || document.querySelector("dialog[open]") || !askEligible()) return;
+  if(document.getElementById("askbox") || document.querySelector("dialog[open]") || (typeof posHintOpen === "function" && posHintOpen()) || !askEligible()) return;
   askShow();
 }
 function askShow(){
@@ -2446,7 +2505,8 @@ let map = null;
 let markerLayer = null;
 let extractLayer = null;
 let customLayer = null;
-let raidTimer = null;           // {end} レイドタイマー
+let posLayer = null;            // 現在地の矢印
+let raidTimer = null;          // {end} レイドタイマー
 let customPins = loadPins();    // { mapNN: [{lat,lng,text}] }
 let curFloor = null;            // 現在の階 index（md.floors 内）。null = 階なしマップ
 let svgLayerGroups = {};        // svgLayer id -> <g> 要素
@@ -4366,6 +4426,7 @@ async function loadMap(){
   markerLayer  = L.layerGroup().addTo(map);
   extractLayer = L.layerGroup().addTo(map);
   customLayer  = L.layerGroup().addTo(map);
+  posLayer     = L.layerGroup().addTo(map);
   map.fitBounds(bounds);
 
   // 右クリックでカスタムピン追加
@@ -4375,6 +4436,7 @@ async function loadMap(){
   renderExits();     // 現在マップの脱出候補リスト
   setupFloors(md);   // フロアバー構築＋初期階選択（renderMarkers を内部で呼ぶ）
   renderCustomPins();
+  renderPos(true);
   renderLegend();
   renderStory();
   renderPrep();
@@ -4490,6 +4552,221 @@ function delCustomPin(i){
 }
 window.editCustomPin = editCustomPin;
 window.delCustomPin = delCustomPin;
+
+/* ---------- 現在地（12/11〜。ご意見箱の要望: 「今いる場所が分かれば地図が見やすい」） ----------
+   タルコフは、ゲームの中で撮ったスクリーンショットのファイル名に、そのときの位置と向きを書き込む。
+   例: 2026-12-11[21-30]_123.45, 1.20, -45.67_0.01234, 0.70711, -0.01234, 0.70711_10.36 (0).png
+       = 位置 x, y(高さ), z _ 向きのクォータニオン x, y, z, w _ ……
+   それを読んで、今開いているマップに矢印を出す（ファイル名だけを読む。画像は開かず、どこにも送らない）。
+   形は TarkovMonitor（tarkov.dev の仲間のアプリ、GameWatcher.cs）の読み方と同じ。
+   向きは、クォータニオンで前（Unity の +Z）を回した向きの水平成分 → 地図の上での向き（座標の変換から求める。Lighthouse のような反転したマップでも合う）。
+   読み方は 3 つ: ① スクリーンショットのフォルダを選ぶ（Chrome・Edge など。1 秒ごとに新しいファイルを見る。選んだフォルダはこのブラウザに覚え、許可が残っていれば次も自動で見る）
+   ② 画像を選ぶ・地図にドロップする ③ ファイル名を貼り付ける */
+const SHOT_RE = /(-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?)_(-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?)/;
+function parseShotName(name){
+  const m = SHOT_RE.exec(String(name || ""));
+  if(!m) return null;
+  const [x, y, z, qx, qy, qz, qw] = m.slice(1).map(Number);
+  if(![x, y, z, qx, qy, qz, qw].every(Number.isFinite)) return null;
+  // 前の向き = q × (0,0,1) の水平成分（x, z）。0° = +Z、時計回り（真上から見て）に増える
+  const fx = 2 * (qx * qz + qw * qy), fz = 1 - 2 * (qx * qx + qy * qy);
+  return { x, y, z, yaw: Math.atan2(fx, fz) * 180 / Math.PI };
+}
+const POS_SVG = `<svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="#0ea5e9" stroke="#fff" stroke-width="2.5"/><path d="M15 5.5 L21.5 21 L15 17.5 L8.5 21 Z" fill="#fff"/></svg>`;
+let curPos = null;        // { map, x, y, z, yaw, t }
+let posDir = null;        // 見ているフォルダ
+let posStoredDir = null;  // 覚えているフォルダ（許可が切れていると、ボタンで再開する）
+let posSeen = null, posTimer = 0, posBusy = false;
+// 地図の上での矢印の角度（0° = 上、時計回り）: 位置と、向きの方へ 10m 進んだ点を画面の座標にして比べる
+function posScreenAngle(p){
+  const r = p.yaw * Math.PI / 180;
+  const a = map.latLngToLayerPoint(gpos(p)), b = map.latLngToLayerPoint(gpos({ x: p.x + Math.sin(r) * 10, z: p.z + Math.cos(r) * 10 }));
+  return Math.atan2(b.x - a.x, a.y - b.y) * 180 / Math.PI;
+}
+function posAgoText(){ return curPos ? T("posAgo", Math.floor((Date.now() - curPos.t) / 60000)) : ""; }
+function renderPos(pan){
+  if(!posLayer) return;
+  posLayer.clearLayers();
+  if(!curPos || curPos.map !== curMap || !map) return;
+  const ll = gpos(curPos), ang = posScreenAngle(curPos);
+  L.marker(ll, { icon: L.divIcon({ className:"", iconSize:[30,30], iconAnchor:[15,15],
+      html:`<div class="posmk" data-ang="${ang.toFixed(1)}" style="transform:rotate(${ang.toFixed(1)}deg)">${POS_SVG}</div>` }),
+    zIndexOffset: 3000, keyboard: false })
+    .bindPopup(() => `<b>${escH(T("posBtn"))}</b> <span class="muted">${escH(posAgoText())}</span><br><button type="button" onclick="posClear()" style="margin-top:6px">${escH(T("posClear"))}</button>`)
+    .addTo(posLayer);
+  if(pan){
+    try{ map.panInside(ll, { padding:[80, 80] }); }catch(e){ if(!map.getBounds().contains(ll)) map.panTo(ll); }
+  }
+}
+function posClear(){ curPos = null; renderPos(); if(map) map.closePopup(); }
+window.posClear = posClear;
+// ファイル名 → 現在地。src: folder / file / drop / paste
+function posFromName(name, src){
+  const p = parseShotName(name);
+  if(!p){ toast(T("posBadName")); return false; }
+  const md = MAPBY[curMap];
+  if(!md || !scaledBounds(md.b, 1.3).contains(gpos(p))){ toast(T("posOutside")); trackOnce("use/pos-outside"); return false; }
+  curPos = { map: curMap, x: p.x, y: p.y, z: p.z, yaw: p.yaw, t: Date.now() };
+  trackOnce("use/pos-show/" + src);
+  // 階のあるマップ: その高さの階に切り替える
+  if(md.floors && curFloor != null){
+    const fi = floorIndexOf(p.y, md.floors, p);
+    if(fi >= 0 && fi !== curFloor) showFloor(md, fi);
+  }
+  renderPos(true);
+  return true;
+}
+// 覚えたフォルダの保存（IndexedDB。フォルダの「入れ物」は localStorage に入らない）
+function posIdb(mode, fn){
+  return new Promise((res, rej) => {
+    const rq = indexedDB.open("eft_qm_fs", 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore("h");
+    rq.onerror = () => rej(rq.error);
+    rq.onsuccess = () => {
+      const db = rq.result;
+      try{
+        const tx = db.transaction("h", mode), r = fn(tx.objectStore("h"));
+        tx.oncomplete = () => { db.close(); res(r && r.result); };
+        tx.onerror = () => { db.close(); rej(tx.error); };
+      }catch(e){ db.close(); rej(e); }   // 保存できない入れ物（DataCloneError など）
+    };
+  });
+}
+async function posScan(first){
+  if(!posDir || posBusy) return;
+  posBusy = true;
+  try{
+    let newest = "", newestH = null;
+    for await (const [name, h] of posDir.entries()){
+      if(h.kind !== "file" || !/\.png$/i.test(name) || posSeen.has(name)) continue;
+      posSeen.add(name);
+      if(name > newest && SHOT_RE.test(name)){ newest = name; newestH = h; }   // 名前の先頭が日時なので、大きいほど新しい
+    }
+    if(newest){
+      if(!first) posFromName(newest, "folder");
+      else{   // 選んだ直後: 10 分以内に撮った 1 枚があれば、それを出す
+        try{ const f = await newestH.getFile(); if(Date.now() - f.lastModified < 10 * 60e3) posFromName(newest, "folder"); }catch(e){}
+      }
+    }
+  }catch(e){ posStopWatch(); }
+  finally{ posBusy = false; }
+}
+async function posStartWatch(h){
+  posStopWatch();
+  posDir = h; posSeen = new Set();
+  await posScan(true);
+  if(posDir) posTimer = setInterval(() => posScan(false), 1000);
+  posUI();
+}
+function posStopWatch(){ if(posTimer){ clearInterval(posTimer); posTimer = 0; } posDir = null; posUI(); }
+function posUI(){
+  const on = !!posDir, canDir = typeof window.showDirectoryPicker === "function";
+  const b = document.getElementById("posBtn"); if(b) b.classList.toggle("on", on);
+  const set = (id, show) => { const el = document.getElementById(id); if(el) el.classList.toggle("hidden", !show); };
+  set("posFolderBox", canDir); set("posFolderNoBox", !canDir);
+  set("posFolder", canDir && !on); set("posResume", canDir && !on && !!posStoredDir); set("posStop", on); set("posStatus", on);
+  const st = document.getElementById("posStatus"); if(st) st.textContent = on ? T("posWatching", posDir.name) : "";
+  set("posClearBtn", !!curPos);
+}
+/* 新しい機能の案内（12/11〜。作者の希望「ツールを開いた人に強く知ってもらいたい」）:
+   「📍 現在地」ボタンを光らせ、すぐ下にボタンを指す吹き出しを出す。「使ってみる」「閉じる」かボタンを押すまで、開くたびに出る。
+   はじめての方への説明・ご意見のお願い・ほかの窓が出ているあいだは待つ。スマホ（指で操作する画面）では出さない（スクリーンショットはパソコンにあるため） */
+const POSHINT_KEY = "eft_qm_poshint_v1";
+function posHintEligible(){
+  try{ if(OBS || localStorage.getItem(POSHINT_KEY)) return false; }catch(e){ return false; }
+  return !(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+}
+function posHintPlace(){
+  const h = document.getElementById("poshint"), b = document.getElementById("posBtn"), w = document.getElementById("mapwrap");
+  if(!h || h.classList.contains("hidden")) return;
+  const br = b.getBoundingClientRect(), wr = w.getBoundingClientRect();
+  const cx = br.left + br.width / 2 - wr.left;
+  const left = Math.max(8, Math.min(cx - 150, wr.width - h.offsetWidth - 8));
+  h.style.left = left + "px"; h.style.top = (br.bottom - wr.top + 12) + "px";
+  h.style.setProperty("--ar", Math.round(cx - left - 10) + "px");   // 枠の太さ 2px と、三角の半分の幅 8px を引く
+}
+function posHintDone(how){
+  try{ localStorage.setItem(POSHINT_KEY, how + " " + new Date().toISOString().slice(0, 10)); }catch(e){}
+  document.getElementById("poshint").classList.add("hidden");
+  document.getElementById("posBtn").classList.remove("new");
+}
+function posHintShow(){
+  document.getElementById("poshint").classList.remove("hidden");
+  posHintPlace();
+  trackOnce("use/pos-hint-shown");
+}
+function posHintOpen(){ const h = document.getElementById("poshint"); return !!h && !h.classList.contains("hidden"); }
+if(posHintEligible()){
+  document.getElementById("posBtn").classList.add("new");
+  let n = 0;
+  const iv = setInterval(() => {
+    if(++n > 600){ clearInterval(iv); return; }   // 10 分待っても出せなければ、今回は出さない
+    const g = document.getElementById("guide"), ov = document.getElementById("overlay");
+    if(n < 2 || !map || (g && !g.classList.contains("hidden")) || document.querySelector("dialog[open]") || document.getElementById("askbox") || (ov && getComputedStyle(ov).display !== "none")) return;
+    clearInterval(iv);
+    if(posHintEligible()) posHintShow();
+  }, 1000);
+  window.addEventListener("resize", posHintPlace);
+}
+document.getElementById("posHintTry").onclick = () => { track("use/pos-hint-try"); posHintDone("tried"); posOpen(); };
+document.getElementById("posHintClose").onclick = () => { track("use/pos-hint-close"); posHintDone("closed"); };
+function posOpen(){
+  trackOnce("use/pos-open");
+  if(document.getElementById("posBtn").classList.contains("new")) posHintDone("opened");   // 案内を見る前に自分でボタンを見つけた
+  posUI();
+  const dlg = document.getElementById("posdlg");
+  if(typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+}
+function posDone(ok){ if(ok){ const d = document.getElementById("posdlg"); if(d.open) d.close(); } }
+document.getElementById("posBtn").onclick = posOpen;
+document.getElementById("posclose").onclick = () => document.getElementById("posdlg").close();
+document.getElementById("posdlg").addEventListener("click", e => { if(e.target.id === "posdlg") e.target.close(); });   // 外側クリックで閉じる
+document.getElementById("posClearBtn").onclick = () => { posClear(); document.getElementById("posdlg").close(); };
+document.getElementById("posFolder").onclick = async () => {
+  let h;
+  try{ h = await window.showDirectoryPicker({ id:"eft-shots", mode:"read", startIn:"documents" }); }catch(e){ return; }   // 取り消し
+  track("use/pos-folder");
+  posStoredDir = h;
+  posIdb("readwrite", st => st.put(h, "shots")).catch(() => {});
+  await posStartWatch(h);
+};
+document.getElementById("posResume").onclick = async () => {
+  if(!posStoredDir) return;
+  try{ if(await posStoredDir.requestPermission({ mode:"read" }) === "granted"){ track("use/pos-resume"); await posStartWatch(posStoredDir); } }catch(e){}
+};
+document.getElementById("posStop").onclick = () => {
+  posStopWatch(); posStoredDir = null;
+  posIdb("readwrite", st => st.delete("shots")).catch(() => {});
+  posUI();
+};
+document.getElementById("posFileBtn").onclick = () => document.getElementById("posFile").click();
+document.getElementById("posFile").onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if(f) posDone(posFromName(f.name, "file")); };
+const posPaste = () => { const el = document.getElementById("posName"); const v = el.value.trim(); if(!v) return; if(posFromName(v, "paste")){ el.value = ""; posDone(true); } };
+document.getElementById("posShow").onclick = posPaste;
+document.getElementById("posName").addEventListener("keydown", e => { if(e.key === "Enter") posPaste(); });
+// 画像を地図（またはこの説明の窓）にドロップしても出せる
+const posDropOk = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files");
+for(const id of ["mapwrap", "posdlg"]){
+  const el = document.getElementById(id);
+  el.addEventListener("dragover", e => { if(posDropOk(e)){ e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } });
+  el.addEventListener("drop", e => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(!f) return;
+    e.preventDefault();
+    posDone(posFromName(f.name, "drop"));
+  });
+}
+// 覚えているフォルダがあれば、許可が残っているときだけ自動で見る（許可が無いと、ボタンを押すまで聞けない）
+(async () => {
+  if(OBS || typeof window.showDirectoryPicker !== "function" || !window.indexedDB) return;
+  try{
+    const h = await posIdb("readonly", st => st.get("shots"));
+    if(!h) return;
+    posStoredDir = h;
+    if(await h.queryPermission({ mode:"read" }) === "granted") await posStartWatch(h);
+    else posUI();
+  }catch(e){}
+})();
 
 function showOverlay(on, html){
   const ov = document.getElementById("overlay");
@@ -4754,6 +5031,7 @@ document.getElementById("helpdlg").addEventListener("click", e => { if(e.target.
 /* 新しくなったこと: 公開した変更の短いお知らせ（新しい順）。公開のたびに先頭へ足す（d = 公開した日、k = 文言のキー）。
    only = その言語の画面だけに出す。前に見たとき（初めてなら前回開いたとき）より新しいものがあると ✨ に赤い印が付く */
 const NEWS = [
+  { d:"2026-12-11", k:"news1211" },
   { d:"2026-12-09", k:"news1209" },
   { d:"2026-12-07", k:"news1206" },
   { d:"2026-12-05", k:"news1205" },
