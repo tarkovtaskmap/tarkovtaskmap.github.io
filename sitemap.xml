@@ -4141,17 +4141,17 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://tarkovtaskmap.github.io/tasks/new-paths/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://tarkovtaskmap.github.io/tasks/new-paths/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://tarkovtaskmap.github.io/ja/tasks/new-paths/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarkovtaskmap.github.io/tasks/new-paths/" />
+    <loc>https://tarkovtaskmap.github.io/tasks/new-paths-bear/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarkovtaskmap.github.io/tasks/new-paths-bear/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tarkovtaskmap.github.io/ja/tasks/new-paths-bear/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarkovtaskmap.github.io/tasks/new-paths-bear/" />
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://tarkovtaskmap.github.io/ja/tasks/new-paths/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://tarkovtaskmap.github.io/tasks/new-paths/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://tarkovtaskmap.github.io/ja/tasks/new-paths/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarkovtaskmap.github.io/tasks/new-paths/" />
+    <loc>https://tarkovtaskmap.github.io/ja/tasks/new-paths-bear/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarkovtaskmap.github.io/tasks/new-paths-bear/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tarkovtaskmap.github.io/ja/tasks/new-paths-bear/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarkovtaskmap.github.io/tasks/new-paths-bear/" />
     <priority>0.6</priority>
   </url>
   <url>
@@ -7585,17 +7585,17 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://tarkovtaskmap.github.io/tasks/youve-got-mail/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://tarkovtaskmap.github.io/tasks/youve-got-mail/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://tarkovtaskmap.github.io/ja/tasks/youve-got-mail/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarkovtaskmap.github.io/tasks/youve-got-mail/" />
+    <loc>https://tarkovtaskmap.github.io/tasks/youve-got-mail-usec/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarkovtaskmap.github.io/tasks/youve-got-mail-usec/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tarkovtaskmap.github.io/ja/tasks/youve-got-mail-usec/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarkovtaskmap.github.io/tasks/youve-got-mail-usec/" />
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://tarkovtaskmap.github.io/ja/tasks/youve-got-mail/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://tarkovtaskmap.github.io/tasks/youve-got-mail/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://tarkovtaskmap.github.io/ja/tasks/youve-got-mail/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarkovtaskmap.github.io/tasks/youve-got-mail/" />
+    <loc>https://tarkovtaskmap.github.io/ja/tasks/youve-got-mail-usec/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarkovtaskmap.github.io/tasks/youve-got-mail-usec/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tarkovtaskmap.github.io/ja/tasks/youve-got-mail-usec/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarkovtaskmap.github.io/tasks/youve-got-mail-usec/" />
     <priority>0.6</priority>
   </url>
 </urlset>
